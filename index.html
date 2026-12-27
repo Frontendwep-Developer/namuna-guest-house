@@ -14,6 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
+/* Asosiy shrift kelguncha turadigan tizim shriftlari. Eni tenglashtirilgan, shunda shrift almashganda sahifa surilmaydi */
+@font-face{font-family:"Vaqt S";src:local("Segoe UI");size-adjust:86.6%}
+@font-face{font-family:"Vaqt S";src:local("Segoe UI Bold");font-weight:700;size-adjust:82.8%}
+@font-face{font-family:"Vaqt R";src:local("Roboto");size-adjust:94.1%}
+@font-face{font-family:"Vaqt A";src:local("Helvetica Neue"),local("Arial");size-adjust:86.7%}
+@font-face{font-family:"Vaqt A";src:local("Helvetica Neue Bold"),local("Arial Bold");font-weight:700;size-adjust:82.3%}
+@font-face{font-family:"Vaqt G";src:local("Georgia Bold");font-weight:700;size-adjust:80.9%}
 :root{
   /* Sahifa ranglari */
   --night:#0f2a57; --lapis:#17407f; --lamp:#ffcf70; --lamp-hot:#ffdf9c;
@@ -30,8 +37,8 @@
   --c:#d9b310; --c-soft:#f4eabd; --on:#1b2440;
   /* O'lchamlar */
   --r:10px; --gap:1.25rem; --sec:clamp(4rem,8vw,6.5rem);
-  --body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
-  --head:"Alegreya",Georgia,serif;
+  --body:"Alegreya Sans","Vaqt S","Vaqt R","Vaqt A",system-ui,sans-serif;
+  --head:"Alegreya","Vaqt G",Georgia,serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1.5rem;-webkit-text-size-adjust:100%}
@@ -83,15 +90,29 @@ body.notes .note{display:block}
 .room.open .shell{opacity:0;pointer-events:none}
 .glow{opacity:0;transition:opacity .6s .15s;pointer-events:none}
 .room.open .glow{opacity:1}
-@media (hover:hover){.room:not(.open):hover .lid,.room.hot:not(.open) .lid{transform:translateY(-9px)}}
+.part{transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.part.veil{opacity:.13;pointer-events:none}
+.stage[data-floor="1"] .f2{opacity:0;transform:translateY(-70px);pointer-events:none}
+@media (hover:hover){.room.hot:not(.open) .lid{transform:translateY(-9px)}.stage[data-floor="2"] .room.under .lid{transform:none}}
 .win{fill:var(--lamp);animation:lightup .5s backwards;animation-delay:calc(.15s + var(--i)*.09s)}
 @keyframes lightup{from{fill:var(--wood-dk)}}
 
 .tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.4rem;white-space:nowrap;border:0;border-radius:999px;padding:.2rem .8rem .25rem;background:var(--paper);color:var(--ink);font-weight:700;font-size:1.05rem;line-height:1.3;transition:top .5s cubic-bezier(.2,.8,.2,1),left .5s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
+.tag[hidden]{display:none}
 .tag::after{content:"";position:absolute;inset:-.5rem -.2rem}
 .tag span{font-weight:500}
 .tag:hover{background:var(--lamp-hot)}
 .tag[aria-pressed=true]{background:var(--c);color:var(--on)}
+
+/* Qavat tanlash: tugmalar uydagi kabi ustma-ust turadi */
+.floors{display:grid;grid-template-columns:1fr 1fr;margin:0 1rem .75rem}
+.floors[hidden]{display:none}
+.floors button{border:2px solid currentColor;background:none;color:inherit;min-height:2.9rem;padding:.2rem .8rem;font-size:1.05rem;line-height:1.2;text-align:left;transition:background .15s}
+.floors b{display:block}
+.floors button:first-child{border-radius:var(--r) 0 0 var(--r)}
+.floors button:last-child{border-radius:0 var(--r) var(--r) 0;margin-left:-2px}
+.floors button:hover{background:rgb(255 255 255/.12)}
+.floors button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 
 .picked{margin-top:1.75rem}
 .picked h2{font-size:2.1rem}
@@ -103,7 +124,9 @@ body.notes .note{display:block}
 /* Xonalar: osilgan so'zanalar. Eni xona kattaligiga teng */
 .rail{list-style:none;margin:2.75rem 0 0;padding:0;display:grid;gap:2.25rem}
 .cloth{display:grid;grid-template-columns:42% 1fr;gap:1.25rem;align-items:center;width:100%;padding:0;border:0;background:none;text-align:left}
-.cloth .art{display:block;width:calc(var(--m2)/26*100%);justify-self:start}
+.cloth .art{display:block;width:calc(var(--w)*100%);justify-self:start}
+.lvl{margin-top:2.75rem;font-size:1.7rem}
+.lvl+.rail{margin-top:1.25rem}
 .cloth svg{display:block;width:100%;height:auto;transition:transform .35s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}
 .cloth:hover svg{transform:rotate(-.8deg)}
 .cloth strong{display:block;font:800 1.6rem/1.1 var(--head)}
@@ -187,7 +210,10 @@ footer p{margin-top:.4rem}
   .hero .wrap{grid-template-columns:1fr 1fr;column-gap:2.5rem}
   .house{grid-column:1/-1;grid-row:2}
   .picked{margin-top:0;align-self:end}
-  .rail{grid-template-columns:repeat(4,auto);grid-template-columns:var(--cols);gap:clamp(1rem,2.6vw,2.25rem);position:relative;padding-top:.7rem}
+  .floors{position:absolute;z-index:2;left:0;top:0;margin:0;grid-template-columns:auto}
+  .floors button:first-child{border-radius:var(--r) var(--r) 0 0}
+  .floors button:last-child{border-radius:0 0 var(--r) var(--r);margin:-2px 0 0}
+  .rail{grid-template-columns:var(--cols);gap:clamp(1rem,2.6vw,2.25rem);position:relative;padding-top:.7rem}
   .rail::before{content:"";position:absolute;left:-1rem;right:-1rem;top:0;height:.75rem;border-radius:99px;background:var(--wood)}
   .cloth{display:block}
   .cloth .art{width:100%}
@@ -231,6 +257,7 @@ footer p{margin-top:.4rem}
   </div>
 
   <figure class="house">
+    <div class="floors" id="floors" role="group" aria-label="Floor" hidden></div>
     <div class="stage" id="stage"></div>
     <figcaption>Tap a room to look inside. Our family lives in the low wing by the street door.</figcaption>
     <div class="note" lang="uz"><b>Egasi uchun</b>Bu sizning hovlingiz boʻladi: xonalar, daraxt va hovuz oʻz joyida chiziladi. Mehmon xonani bosadi, ichi, narxi va joyi darrov koʻrinadi.</div>
@@ -248,7 +275,7 @@ footer p{margin-top:.4rem}
 <section id="rooms"><div class="wrap">
   <h2>Four rooms, all facing the courtyard</h2>
   <p class="intro-p">Each suzani shows its room. A large flower is a double bed, a small one is a single, and a wider cloth is a bigger room.</p>
-  <ul class="rail" id="rail"></ul>
+  <div id="rails"></div>
   <p class="incl">Every room has its own bathroom with hot water, heating in winter, air conditioning in summer and Wi-Fi. Breakfast starts at 7:30, or earlier if you have a train.</p>
   <div class="note" lang="uz"><b>Egasi uchun</b>Haqiqiy sahifada har bir soʻzana yonida xonangizning suratlari ham boʻladi. Telefonda, kunduzi olingan 3 ta surat yetadi.</div>
 </div></section>
@@ -332,9 +359,17 @@ footer p{margin-top:.4rem}
 
 <script>
 /* ===== Har bir mehmon uyi uchun faqat shu qism va matnlar o'zgaradi =====
-   box: xonaning hovli rejasidagi o'rni [x0, y0, x1, y1]. Uy 440 x 440, ko'cha tomoni y = 440.
-   tag: xona ochilganda nomi turadigan joy [x, y, balandlik].
-   beds: "d" ikki kishilik, "s" bir kishilik. So'zanadagi gullar ham shundan chiqadi. */
+   Reja yuqoridan qaralgan chizma: x o'ngga, y pastga (ko'cha tomonga) o'sadi. 10 birlik taxminan 40 sm.
+   Biz uyga pastki o'ng burchakdan qaraymiz, shuning uchun 2 qavatli qanotlar orqada (y = 0) yoki chapda (x = 0) tursin.
+
+   Xona:  floor  1 yoki 2 (yozilmasa 1).  box  rejadagi o'rni [x0, y0, x1, y1].
+          beds   "d" ikki kishilik, "s" bir kishilik. Karavot, gilam, so'zana va gullar shundan chiziladi.
+          fruit  so'zana mevasi: behi, anor, tut, orik, uzum, gilos, olma, bodom (yozilmasa id olinadi).
+          view   matndagi oxirgi so'zlar.  tag  ochilganda nomi turadigan joy [x, y, balandlik], shart emas.
+   Reja:  size [eni, bo'yi], yard hovli, blocks mehmon xonasi bo'lmagan qismlar
+          (h balandligi, door eshik, facade eshik va derazalar, gate darvoza ["y" yoki "x", o'rni], life tomdagi buyumlar, floor),
+          stairs {at:[x, y], dir:"y" yoki "x"} yuqoridagi maydoncha burchagi va tushish tomoni,
+          hauz, tapchan, ayvan, trees [x, y, mevasi], lights [boshi, oxiri]. Keraksizini yozmang. */
 const HOUSE = {
   name: "Namuna Guest House",
   whatsapp: "",            // masalan 998901234567; namunada bo'sh
@@ -345,6 +380,14 @@ const HOUSE = {
     {id:"tut",  name:"Mulberry",    type:"Twin room",   text:"Two single beds",               sleeps:2, usd:34, m2:18, color:"#5a3a94", on:"#ffffff", beds:["s","s"],     box:[230,0,440,100], tag:[362,0,114]},
     {id:"orik", name:"Apricot",     type:"Single room", text:"One single bed",                sleeps:1, usd:22, m2:11, color:"#ec7f35", on:"#1b2440", beds:["s"],         box:[340,100,440,215], tag:[464,175,-14]}
   ],
+  plan: {
+    size:[440,440], yard:[100,100,340,340],
+    blocks: [
+      {box:[0,270,100,340], h:48, door:true},
+      {box:[0,340,440,440], h:40, gate:["y",210], life:true}
+    ],
+    hauz:[132,112,78,54], tapchan:[124,208,58,62], ayvan:[340,215,440,340], trees:[[292,284,"anor"]], lights:[[100,100],[345,225]]
+  },
   walk: [
     {min:0,  name:"Our door",       art:"door"},
     {min:4,  name:"Lyabi-Hauz",     art:"hauz"},
@@ -363,7 +406,8 @@ const rnd = seed => () => { seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>
 const ring = (n,fn,off=0) => Array.from({length:n},(_,i)=>fn(i*360/n+off,i)).join("");
 
 /* ---------- Hovli: reja sonlaridan hajmli chizma ---------- */
-const CX=.866, SY=.5, H=58, LOW=40;
+const CX=.866, SY=.5, H=58, UP=H+6, DECK=22;   // devor balandligi, 2-qavat poli, 2-qavat ayvoni eni
+const PLAN=HOUSE.plan, [PW,PD]=PLAN.size, YARD=PLAN.yard, TWO=HOUSE.rooms.some(r=>r.floor===2);
 const P = (x,y,z=0) => [+((x-y)*CX).toFixed(1), +((x+y)*SY-z).toFixed(1)];
 const poly = (pts,fill,extra="") => `<path d="M${pts.map(p=>p.join(" ")).join("L")}Z" fill="${fill}" ${extra||(fill.startsWith("url")?"":`stroke="${fill}" stroke-width=".7" stroke-linejoin="round"`)}/>`;
 const top_ = (x0,y0,x1,y1,z,f,e) => poly([P(x0,y0,z),P(x1,y0,z),P(x1,y1,z),P(x0,y1,z)],f,e);
@@ -376,10 +420,11 @@ const onX = (x,y,z,s) => on(`${CX} ${-SY} 0 1`,x,y,z,s);      // devor: y bo'yla
 const onF = (x,y,z,s) => on(`${CX} ${SY} ${-CX} ${SY}`,x,y,z,s); // pol
 const arch = (u,v,w,h) => `M${u} ${v+h}V${v+w*.55}Q${u} ${v+w*.18} ${u+w/2} ${v}Q${u+w} ${v+w*.18} ${u+w} ${v+w*.55}V${v+h}Z`;
 let winI = 0;
-const win = (u,w=20,h=27,v=13) => `<path d="${arch(u-3,v-3.5,w+6,h+6)}" fill="var(--wood)"/><path class="win" style="--i:${winI++}" d="${arch(u,v,w,h)}"/><path d="M${u+w/2} ${v}v${h}M${u} ${v+h*.55}h${w}" stroke="var(--wood)" stroke-width="2"/>`;
+const win = (u,w=20,h=27,v=13) => `<path d="${arch(u-3,v-3.5,w+6,h+6)}" fill="var(--wood)"/><path class="win" style="--i:${winI++%14}" d="${arch(u,v,w,h)}"/><path d="M${u+w/2} ${v}v${h}M${u} ${v+h*.55}h${w}" stroke="var(--wood)" stroke-width="2"/>`;
 const door = (u,w=24,h=42,H0=H) => `<path d="${arch(u-3,H0-h-3.5,w+6,h+3.5)}" fill="var(--wood-dk)"/><path d="${arch(u,H0-h,w,h)}" fill="var(--wood-lt)"/><path d="M${u+w/2} ${H0-h}V${H0}M${u+4} ${H0-h*.55}h${w/2-7}v${h*.4}h${-(w/2-7)}zM${u+w/2+3} ${H0-h*.55}h${w/2-7}v${h*.4}h${-(w/2-7)}z" stroke="var(--wood-dk)" stroke-width="1.6" fill="none"/>`;
 
 function lid(x0,y0,x1,y1,h){
+  if(Math.min(x1-x0,y1-y0)<24) return box(x0,y0,x1,y1,h,h+6,"var(--roof)","var(--wall-l)","var(--wall-r)");   // yupqa devor
   return box(x0,y0,x1,y1,h,h+6,"var(--roof)","var(--wall-l)","var(--wall-r)")+top_(x0+7,y0+7,x1-7,y1-7,h+6,"var(--roof-in)")+
     poly([P(x0+7,y0+7,h+6),P(x1-7,y0+7,h+6),P(x1-7,y0+13,h+6),P(x0+13,y0+13,h+6),P(x0+13,y1-7,h+6),P(x0+7,y1-7,h+6)],"var(--wall-l)",'opacity=".55"');
 }
@@ -396,37 +441,113 @@ const miniSuzani = (w,h,c,beds) => { // gullar soni va kattaligi karavotlarga te
     return ring(8,a=>`<circle cx="${(cx+q*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(cy+q*Math.sin(a*Math.PI/180)).toFixed(1)}" r="${(q*.38).toFixed(1)}" fill="${c}"/>`)+`<circle cx="${cx}" cy="${cy}" r="${q*.58}" fill="var(--lapis)"/><circle cx="${cx}" cy="${cy}" r="${q*.2}" fill="#fff4dc"/>`; }).join(""); };
 const niche = (u,v=16,w=16,h=24) => `<path d="${arch(u,v,w,h)}" fill="#d9ab6c"/><path d="M${u+3} ${v+h}q0-7 5-7t5 7z" fill="var(--lapis)"/>`;
 
-/* Har bir xonaning ichi va hovliga qaragan devori */
-const INSIDE = {
-  behi: c => onX(0,188,H-8,miniSuzani(48,36,c,["d"]))+onX(0,262,H,niche(12))+onF(24,192,0,`<rect width="46" height="40" fill="${c}"/><rect x="4" y="4" width="38" height="32" fill="none" stroke="#fff4dc" stroke-width="2.5"/>`)+bed(8,138,46,66,"x",c),
-  anor: c => onY(12,5,H-8,miniSuzani(84,34,c,["d","s","s"]))+onY(0,5,H,niche(176))+onF(24,78,0,`<rect width="122" height="17" fill="${c}"/><rect x="4" y="4" width="114" height="9" fill="none" stroke="#fff4dc" stroke-width="2"/>`)+bed(16,10,46,64,"y",c)+bed(80,10,27,60,"y",c)+bed(122,10,27,60,"y",c),
-  tut:  c => onY(262,5,H-8,miniSuzani(62,32,c,["s","s"]))+onY(230,5,H,niche(122)+niche(152))+onF(256,78,0,`<rect width="84" height="17" fill="${c}"/><rect x="4" y="4" width="76" height="9" fill="none" stroke="#fff4dc" stroke-width="2"/>`)+bed(258,10,27,60,"y",c)+bed(308,10,27,60,"y",c),
-  orik: c => onY(368,105,H-8,miniSuzani(36,32,c,["s"]))+onX(345,202,H,win(24,22,28,12))+onF(362,176,0,`<rect width="58" height="28" fill="${c}"/><rect x="4" y="4" width="50" height="20" fill="none" stroke="#fff4dc" stroke-width="2"/>`)+bed(378,110,27,60,"y",c)
-};
-const SHELL = {
-  behi: () => onX(100,270,H,door(18)+win(62)+win(104)),
-  anor: () => onY(0,100,H,win(114)+door(154)+win(196)),
-  tut:  () => onY(230,100,H,win(16)+door(60)),
-  orik: () => onY(340,215,H,door(16)+win(60))
-};
-function roomSvg(r){
-  const [x0,y0,x1,y1]=r.box, c=r.color, [gx,gy]=P((x0+x1)/2,(y0+y1)/2,26);
-  return `<g class="room" data-id="${r.id}">
+/* Har bir qism rejadagi qutisi bilan qaytadi: [x0, y0, x1, y1, past, baland]. Chizish tartibini paint() topadi */
+const floorOf = r => r.floor===2?2:1, zOf = r => floorOf(r)===2?UP:0;
+const cross = (a,b) => a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+/* Hovliga qaragan va bizga ko'rinadigan devor: "y" orqa qanotda, "x" chap qanotda, "" old va o'ng qanotda */
+const side = r => r.box[3]<=YARD[1]?"y":r.box[2]<=YARD[0]?"x":"";
+/* Devorning oldi ochiq qismi: yonidagi xona yopib turgan joy chiqarib tashlanadi */
+function span(r,ax){
+  const [i,j]=ax==="y"?[0,3]:[1,2], at=r.box[j], near=[...HOUSE.rooms,...PLAN.blocks].filter(o=>o!==r&&floorOf(o)===floorOf(r)&&Math.abs(o.box[ax==="y"?1:0]-at)<2);
+  let free=[[r.box[i],r.box[i+2]]];
+  near.forEach(o=>{const [a,b]=[o.box[i],o.box[i+2]]; free=free.flatMap(([p,q])=>[[p,Math.min(q,a)],[Math.max(p,b),q]].filter(([m,n])=>n-m>1).filter((v,k,l)=>k===0||v[0]!==l[0][0]))});
+  return free.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]||[0,0];
+}
+/* Bizga qarab chiqqan nur (1,1,1) yo'nalishida yuradi: q nuqta b qutining ortida qoladimi? */
+const hides = (b,q) => { const lo=Math.max(...q.map((v,i)=>b[i<2?i:4]-v)), hi=Math.min(...q.map((v,i)=>b[i<2?i+2:5]-v)); return hi>Math.max(lo,0)+1; };
+const dots = (rects,z) => rects.flatMap(([a,b,c,d])=>[.1,.4,.7,.95].flatMap(i=>[.1,.4,.7,.95].map(j=>[a+(c-a)*i,b+(d-b)*j,z])));
+function openings(len,doorFirst){
+  if(len<34) return "";
+  const k=len<56?"d":len<112?(doorFirst?"dw":"wd"):len<190?(doorFirst?"dww":"wdw"):"wdww", w=[...k].map(q=>q==="d"?24:20), gap=(len-w.reduce((a,b)=>a+b))/(k.length+1);
+  let u=0; return [...k].map((q,i)=>{u+=gap; const at=+u.toFixed(1); u+=w[i]; return q==="d"?door(at):win(at)}).join("");
+}
+function facade(r){
+  const sd=side(r), ax=sd||"y", [a,b]=span(r,ax);
+  return ax==="y"?onY(a,r.box[3],H,openings(b-a,!sd)):onX(r.box[2],b,H,openings(b-a,true));
+}
+/* Karavotlar orqa devorga qator teriladi, so'zana ularning ustida, gilam oyoq tomonida */
+function furnish(r){
+  const [x0,y0,x1,y1]=r.box, c=r.color, sd=side(r), alongY=sd==="x"||(!sd&&y1-y0>(x1-x0)*1.6);
+  const L=alongY?y1-y0:x1-x0, D=alongY?x1-x0:y1-y0, W={d:46,s:27}, n=r.beds.length, raw=r.beds.reduce((t,b)=>t+W[b],0)+16*(n-1);
+  const k=Math.min(1,(L-20)/raw), need=raw*k, base=Math.max(9,Math.min(alongY?38:28,(L-need)/2));
+  const lay=at=>r.beds.map(b=>{const w=W[b]*k, l=Math.min(b==="d"?64:60,D-20), p=at; at+=w+16*k; return alongY?[x0+8,y0+p,x0+8+l,y0+p+w]:[x0+p,y0+10,x0+p+w,y0+10+l]});
+  // qo'shni xona karavotni to'ssa, karavotlar ko'rinadigan joyga suriladi
+  const z=zOf(r), wall=[...HOUSE.rooms,...PLAN.blocks].filter(o=>o!==r&&floorOf(o)===floorOf(r)).map(o=>[...o.box,z,z+(o.h||H)+6]), lost=at=>dots(lay(at),z+10).filter(q=>wall.some(b=>hides(b,q))).length;
+  let u0=base; for(let at=9;at<=L-need-9;at+=5) if(lost(at)<lost(u0)-n) u0=at;
+  const end=u0+need, rects=lay(u0); let u=u0, beds="";
+  r.beds.forEach(b=>{const w=W[b]*k, l=Math.min(b==="d"?64:60,D-20); beds+=alongY?bed(x0+8,y0+u,w,l,"x",c):bed(x0+u,y0+10,w,l,"y",c); u+=w+16*k});
+  const sw=Math.min(12+r.beds.reduce((t,b)=>t+(b==="d"?36:24),0),L-16), su=Math.max(8,Math.min(u0+need/2-sw/2,L-sw-8)), cloth=miniSuzani(sw,34,c,r.beds);
+  const rug=(x,y,w,l)=>onF(x,y,0,`<rect width="${w}" height="${l}" fill="${c}"/><rect x="4" y="4" width="${w-8}" height="${l-8}" fill="none" stroke="#fff4dc" stroke-width="2"/>`);
+  let s="";
+  if(alongY){
+    s+=onX(x0+5,y0+su+sw,H-8,cloth); if(L-end>52) s+=onX(x0+5,y1-8,H,niche(12))+rug(x0+24,y0+end+8,46,Math.min(40,L-end-14));
+  }else{
+    s+=onY(x0+su,y0+5,H-8,cloth); const v=end+14; if(v+46<L) s+=onY(x0,y0+5,H,niche(v)+(v+86<L?niche(v+30):""));
+    if(!sd&&x0>=YARD[2]) s+=onX(x0+5,y1-13,H,win(24,22,28,12));
+    const rl=Math.min(28,D-83); if(rl>=12) s+=rug(x0+Math.max(8,u0-4),y0+78,Math.min(Math.max(58,need-12),L-18),rl);
+  }
+  return {svg:s+beds,rects};
+}
+const BED={}; // xona ochilganda karavotini nima to'sayotganini bilish uchun
+function roomPart(r){
+  const [x0,y0,x1,y1]=r.box, z=zOf(r), f=furnish(r), [gx,gy]=P((x0+x1)/2,(y0+y1)/2,26), rx=Math.min(150,(x1-x0+y1-y0)*.56);
+  BED[r.id]=f.rects; const under=z===0&&[...HOUSE.rooms,...PLAN.blocks].some(o=>floorOf(o)===2&&cross(o.box,r.box));
+  return {id:r.id,box:[x0,y0,x1,y1,z,z+UP],up:z>0,svg:`<g class="room part${z?" f2":""}${under?" under":""}" data-id="${r.id}"><g transform="translate(0 ${-z})">
     ${top_(x0,y0,x1,y1,0,"var(--lit-floor)")}${faceY(x0,x1,y0+5,0,H,"var(--lit-l)")}${faceX(x0+5,y0,y1,0,H,"var(--lit-r)")}
     ${top_(x0,y0,x1,y0+5,H,"var(--lit-top)")}${top_(x0,y0,x0+5,y1,H,"var(--lit-top)")}
-    <ellipse class="glow" cx="${gx}" cy="${gy}" rx="150" ry="105" fill="url(#lampGlow)"/>
-    ${INSIDE[r.id](c)}
+    <ellipse class="glow" cx="${gx}" cy="${gy}" rx="${rx}" ry="${rx*.7}" fill="url(#lampGlow)"/>
+    ${f.svg}
     ${box(x0,y1-5,x1,y1,0,7,"var(--roof)","var(--wall-l)","var(--wall-r)")}${box(x1-5,y0,x1,y1,0,7,"var(--roof)","var(--wall-l)","var(--wall-r)")}
-    <g class="shell">${faceY(x0,x1,y1,0,H,"var(--wall-l)")}${faceX(x1,y0,y1,0,H,"var(--wall-r)")}${SHELL[r.id]()}</g>
-    <g class="lid">${lid(x0,y0,x1,y1,H)}</g></g>`;
+    <g class="shell">${faceY(x0,x1,y1,0,H,"var(--wall-l)")}${faceX(x1,y0,y1,0,H,"var(--wall-r)")}${facade(r)}</g>
+    <g class="lid">${lid(x0,y0,x1,y1,H)}</g></g></g>`};
 }
-function tree(x,y){
-  const [bx,by]=P(x,y), R=rnd(12), tones=["#24514a","#2f6652","#3f7a58","#55915f"]; let s="";
+const post = (x,y,z=0) => {const [a,b]=P(x,y,z);return `<path d="M${a-3} ${b}l-1.4-9 2-6-1-34h6.8l-1 34 2 6-1.4 9z" fill="var(--wood-lt)"/><path d="M${a} ${b}l1-49h2.4l-1 34 2 6-1.4 9z" fill="var(--wood)"/>`};
+/* 2-qavat xonasining hovliga osilgan ayvoni: pol, panjara, ustunlar va soyabon. Soyabon xona tomi bilan birga ko'tariladi */
+function galleryParts(r){
+  const sd=side(r); if(floorOf(r)!==2||!sd||r.gallery===false) return [];
+  const Y=sd==="y", behind=HOUSE.rooms.some(o=>floorOf(o)===2&&side(o)==="y"&&o.gallery!==false);
+  let [a,b]=span(r,sd); a=Math.max(a,Y?YARD[0]:YARD[1]+(behind?DECK:0)); b=Math.min(b,Y?YARD[2]:YARD[3]); const w=r.box[Y?3:2], len=b-a; if(len<20) return [];
+  const bx=(p,q,z0,z1,...c)=>Y?box(a,w+p,b,w+q,z0,z1,...c):box(w+p,a,w+q,b,z0,z1,...c), wall=(u,v,z,g)=>Y?onY(a+u,w+v,z,g):onX(w+v,b-u,z,g);
+  const n=Math.max(1,Math.round(len/58)), at=Array.from({length:n},(_,i)=>a+(i+.5)*len/n), st=PLAN.stairs, gap=[];
+  if(st){const [sx,sy]=st.at, edge=Y?sy:sx, from=Y?sx:sy; if(Math.abs(edge-(w+DECK))<4&&from<b&&from+22>a) gap.push(from,from+22)}
+  const run=(p,q)=>{const l=q-p; if(l<4) return ""; const u=Y?p-a:b-q, k=Math.max(2,Math.round(l/6.5)); return wall(u,DECK-2,17,`<path d="M0 1.5H${l}M0 13H${l}" stroke="var(--wood-lt)" stroke-width="2.6"/><path d="${Array.from({length:k+1},(_,i)=>`M${(i*l/k).toFixed(1)} 1V17`).join("")}" stroke="var(--wood)" stroke-width="1.5"/>`)};
+  const boards=Array.from({length:3},(_,i)=>Y?`M0 ${(i+1)*6.5}H${len}`:`M${(i+1)*6.5} 0V${len}`).join("");
+  const deck={id:r.id,box:[...(Y?[a,w,b,w+DECK]:[w,a,w+DECK,b]),UP,UP*2],up:true,svg:`<g class="room part f2" data-id="${r.id}"><g transform="translate(0 ${-UP})">
+    ${bx(0,DECK,-6,0,"#cf9f68","var(--wood-lt)","var(--wood)")}${Y?onF(a,w,0,`<path d="${boards}" stroke="var(--wood)" opacity=".55"/>`):onF(w,a,0,`<path d="${boards}" stroke="var(--wood)" opacity=".55"/>`)}
+    ${gap.length?run(a,Math.max(a,gap[0]))+run(Math.min(b,gap[1]),b):run(a,b)}
+    <g class="shell">${at.map(p=>Y?post(p,w+DECK-4):post(w+DECK-4,p)).join("")}</g>
+    <g class="lid">${bx(0,DECK+1,H-13,H-6,"var(--wood)","var(--wood)","var(--wood-dk)")}${bx(0,DECK+4,H-6,H-1,"var(--roof-in)","var(--wood-lt)","var(--wood)")}</g></g></g>`};
+  const shade={box:[...(Y?[a,w,b,w+DECK]:[w,a,w+DECK,b]),0,0],up:true,svg:`<g class="part f2">${Y?top_(a,w,b,w+DECK,0,"#3a2b45",'opacity=".28"')+faceY(a,b,w,H-20,H,"#3a2b45",'opacity=".28"'):top_(w,a,w+DECK,b,0,"#3a2b45",'opacity=".28"')+faceX(w,a,b,H-20,H,"#3a2b45",'opacity=".28"')}</g>`};
+  const legs=at.map(p=>{const [x,y]=Y?[p,w+DECK-4]:[w+DECK-4,p],[g,h]=P(x,y,0);return {box:[x-2,y-2,x+2,y+2,0,H],up:true,svg:`<g class="part f2"><path d="M${g-3} ${h}V${h-H}h6V${h}z" fill="var(--wood-lt)"/><path d="M${g+.6} ${h}V${h-H}h2.4V${h}z" fill="var(--wood)"/></g>`}});
+  return [shade,...legs,deck];
+}
+function stairsPart({at:[x,y],dir="y"}){
+  const Y=dir==="y", n=9, st=10, w=22, c=["var(--roof)","var(--wall-l)","var(--wall-r)"]; let s=Y?box(x,y,x+w,y+w,0,UP,...c):box(x,y,x+w,y+w,0,UP,...c);
+  for(let i=0;i<n;i++){const h=UP*(1-(i+1)/(n+1)); s+=Y?box(x,y+w+i*st,x+w,y+w+(i+1)*st,0,h,...c):box(x+w+i*st,y,x+w+(i+1)*st,y+w,0,h,...c)}
+  return {box:Y?[x,y,x+w,y+w+n*st,0,UP]:[x,y,x+w+n*st,y+w,0,UP],svg:s};
+}
+function blockPart(b){
+  const [x0,y0,x1,y1]=b.box, h=b.h||H, z=zOf(b), sd=side(b); let s=box(x0,y0,x1,y1,0,h,"var(--roof)","var(--wall-l)","var(--wall-r)");
+  if(b.facade) s+=facade(b);
+  if(b.door) s+=sd==="y"?onY(x0,y1,h,door((x1-x0-22)/2,22,36,h)):onX(x1,y1,h,door((y1-y0-22)/2,22,36,h));
+  s+=lid(x0,y0,x1,y1,h)+(b.life?roofLife(h+6,x0,y0,x1):"");
+  if(b.gate){const [ax,g]=b.gate, gt=Math.min(-12,h-54), u=ax==="y"?g-x0:y1-g, [cx,cy]=ax==="y"?P(g,y1,20):P(x1,g,20), art=`<path d="M${u-42} ${h}V${gt}h84V${h}z" fill="var(--roof)"/><path d="M${u-42} ${gt}h84v5h-84z" fill="var(--lit-top)"/>`+door(u-22,44,44,h);
+    s+=(ax==="y"?onY(x0,y1,h,art):onX(x1,y1,h,art))+`<ellipse cx="${cx}" cy="${cy}" rx="78" ry="54" fill="url(#lampGlow)" opacity=".75"/>`}
+  return {box:[x0,y0,x1,y1,z,z+h+6],up:z>0,svg:`<g class="part${z?" f2":""}">${z?`<g transform="translate(0 ${-z})">${s}</g>`:s}</g>`};
+}
+/* Orqadagisi oldin chiziladi. Ikki quti bir o'qda orqada, boshqasida oldinda bo'lsa, ekranda ustma-ust tushmaydi */
+function paint(parts){
+  const back=(a,b)=>a[2]<=b[0]||a[3]<=b[1]||a[5]<=b[4], wait=parts.map((p,i)=>parts.map((q,j)=>j).filter(j=>j!==i&&back(parts[j].box,p.box)&&!back(p.box,parts[j].box)));
+  const done=new Set, out=[]; while(out.length<parts.length){let i=parts.findIndex((_,k)=>!done.has(k)&&wait[k].every(j=>done.has(j))); if(i<0) i=parts.findIndex((_,k)=>!done.has(k)); done.add(i); out.push(parts[i])}
+  return out;
+}
+function tree(x,y,fruit,seed){
+  const [bx,by]=P(x,y), R=rnd(seed), ripe={anor:"#d3304a",orik:"#ec7f35",tut:"#5a3a94",behi:"#e2bd22",gilos:"#c2336b",olma:"#b9d25a"}[fruit], tones=["#24514a","#2f6652","#3f7a58","#55915f"]; let s="";
   const b=Array.from({length:74},()=>{const a=R()*6.283,d=Math.sqrt(R());return [Math.cos(a)*d*50,Math.sin(a)*d*39,6+R()*7,R()]}).sort((p,q)=>q[1]-p[1]);
   s+=`<ellipse cx="${bx}" cy="${by}" rx="50" ry="20" fill="#3a2b45" opacity=".28"/><path d="M${bx-5} ${by}q3-26-3-46h16q-6 20-3 46z" fill="var(--wood-dk)"/>`;
   s+=`<ellipse cx="${bx}" cy="${by-84}" rx="50" ry="40" fill="${tones[0]}"/>`;
   b.forEach(([dx,dy,r,q])=>{const t=Math.max(0,Math.min(3,Math.round(1.6-(dy/39)*1.5-(dx/50)*.5+(q-.5))));s+=`<circle cx="${(bx+dx).toFixed(1)}" cy="${(by-84+dy).toFixed(1)}" r="${r.toFixed(1)}" fill="${tones[t]}"/>`});
-  [[-30,-6],[-12,18],[8,-20],[26,4],[12,24],[-22,-24],[36,-12],[-38,12],[0,2]].forEach(([dx,dy])=>s+=`<circle cx="${bx+dx}" cy="${by-84+dy}" r="4.6" fill="#d3304a"/><path d="M${bx+dx-2} ${by-84+dy+4}l2 3.4 2-3.4z" fill="#d3304a"/>`);
+  if(ripe) [[-30,-6],[-12,18],[8,-20],[26,4],[12,24],[-22,-24],[36,-12],[-38,12],[0,2]].forEach(([dx,dy])=>s+=`<circle cx="${bx+dx}" cy="${by-84+dy}" r="4.6" fill="${ripe}"/>${fruit==="anor"?`<path d="M${bx+dx-2} ${by-84+dy+4}l2 3.4 2-3.4z" fill="${ripe}"/>`:""}`);
   return s;
 }
 function hauz(x,y,w,h){
@@ -445,12 +566,11 @@ function tapchan(x,y,w,l){
     (([a,b])=>`<path d="M${a-7} ${b-3}q0-7 7-7t7 7q0 5-7 5t-7-5zm14-1l5-4M${a-7} ${b-3}q-5-1-3-5" fill="var(--lapis)" stroke="var(--lapis)" stroke-width="1.8"/><circle cx="${a}" cy="${b-11}" r="1.7" fill="var(--lapis)"/><ellipse cx="${a+13}" cy="${b+4}" rx="4" ry="2.4" fill="#fff"/><ellipse cx="${a-11}" cy="${b+5}" rx="4" ry="2.4" fill="#fff"/>`)(P(x+w*.5,y+l*.5,24));
 }
 function ayvan(x0,y0,x1,y1){
-  const post=(x,y)=>{const [a,b]=P(x,y,7);return `<path d="M${a-3} ${b}l-1.4-9 2-6-1-34h6.8l-1 34 2 6-1.4 9z" fill="var(--wood-lt)"/><path d="M${a} ${b}l1-49h2.4l-1 34 2 6-1.4 9z" fill="var(--wood)"/>`};
   const beam=(a,b)=>poly([P(...a,H+3),P(...b,H+3),P(...b,H-2),P(...a,H-2)],"var(--wood)");
   const R=rnd(5); let vine="";
   const along=(a,b,n)=>{for(let i=0;i<n;i++){const t=R(),[x,y]=P(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,H+R()*7-3);vine+=`<circle cx="${x}" cy="${(y+R()*5).toFixed(1)}" r="${(3.4+R()*3.6).toFixed(1)}" fill="${["#2f6652","#3f7a58","#55915f"][R()*3|0]}"/>`}};
   along([x0+4,y0+8],[x0+4,y1-4],30); along([x0+4,y1-4],[x1-4,y1-4],16);
-  const boards=Array.from({length:9},(_,i)=>`<path d="M${(i+1)*10} 0V${y1-y0}" stroke="var(--wood)" stroke-width="1" opacity=".6"/>`).join("");
+  const boards=Array.from({length:Math.ceil((x1-x0)/10)-1},(_,i)=>`<path d="M${(i+1)*10} 0V${y1-y0}" stroke="var(--wood)" stroke-width="1" opacity=".6"/>`).join("");
   const cush=(x,y,w,l,c)=>box(x,y,x+w,y+l,7,12,c,dark(c,.2),dark(c,.35));
   return box(x0,y0,x1,y1,0,7,"#cf9f68","var(--wood-lt)","var(--wood)")+onF(x0,y0,7,boards)+
     box(x1-5,y0,x1,y1,7,18,"var(--roof)","var(--wall-l)","var(--wall-r)")+
@@ -458,64 +578,91 @@ function ayvan(x0,y0,x1,y1){
     box(x0+30,y0+46,x0+64,y0+88,12,17,"#fff","#e5d8c4","#cdbda6")+
     [[40,58],[54,58],[40,76],[54,76]].map(([a,b])=>{const [u,v]=P(x0+a,y0+b,17);return `<ellipse cx="${u}" cy="${v}" rx="5" ry="3" fill="var(--lapis)"/><ellipse cx="${u}" cy="${v-.4}" rx="2.8" ry="1.6" fill="#fff"/>`}).join("")+
     cush(x0+30,y0+92,38,12,"#b5203a")+
-    post(x0+5,y0+10)+post(x0+5,(y0+y1)/2)+beam([x0+5,y0],[x0+5,y1-4])+post(x1-8,y1-6)+post(x0+5,y1-6)+beam([x0+5,y1-5],[x1,y1-5])+vine;
+    post(x0+5,y0+10,7)+post(x0+5,(y0+y1)/2,7)+beam([x0+5,y0],[x0+5,y1-4])+post(x1-8,y1-6,7)+post(x0+5,y1-6,7)+beam([x0+5,y1-5],[x1,y1-5])+vine;
 }
 function lights(a,b,n){
   const pts=Array.from({length:n+1},(_,i)=>{const t=i/n,p=P(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t);return [p[0],+(p[1]+Math.sin(t*Math.PI)*22).toFixed(1)]});
   return `<path d="M${pts.map(p=>p.join(" ")).join("L")}" fill="none" stroke="#3a2b45" stroke-width="1.4"/>`+pts.slice(1,-1).map(([x,y])=>`<circle cx="${x}" cy="${y+3}" r="9" fill="var(--lamp)" opacity=".2"/><circle cx="${x}" cy="${y+3}" r="3.2" fill="var(--lamp-hot)"/>`).join("");
 }
 /* Ko'cha tomondagi tom: quritilayotgan o'riklar va dorga ilingan choyshablar */
-function roofLife(z){
+function roofLife(z,x0,y0,x1){
+  const lx=x1-152, ly=y0+52;   // dor
   const R=rnd(9), mat=(x,y,n,m)=>onF(x,y,z,`<rect x="3" y="3" width="${n*8+8}" height="${m*8+8}" fill="#3a2b45" opacity=".25"/><rect width="${n*8+8}" height="${m*8+8}" fill="#dcc08d"/><path d="${Array.from({length:m*2+1},(_,i)=>`M0 ${i*4+4}H${n*8+8}`).join("")}" stroke="#bf9f69" stroke-width="1"/>`+Array.from({length:n*m},(_,i)=>`<circle cx="${8+(i%n)*8}" cy="${8+(i/n|0)*8}" r="2.9" fill="${R()>.4?"#ec7f35":"#f6a552"}"/>`).join(""));
   const pole=(x,y)=>{const [a,b]=P(x,y,z);return `<path d="M${a} ${b}v-40" stroke="var(--wood-dk)" stroke-width="3" stroke-linecap="round"/>`};
-  const cloth=(a,b,c,len)=>poly([P(a,392,z+36),P(b,392,z+35),P(b,392,z+35-len),P(a,392,z+36-len)],c)+poly([P(a,392,z+36),P(a+5,392,z+36),P(a+5,392,z+36-len),P(a,392,z+36-len)],dark(c,.12));
-  return mat(24,362,7,3)+mat(24,402,7,2)+mat(100,362,5,3)+onF(296,384,z,`<rect width="118" height="16" fill="#3a2b45" opacity=".2"/>`)+
-    pole(288,392)+cloth(296,326,"#f3ece2",27)+cloth(331,352,"#e8b7bd",20)+cloth(357,392,"#f3ece2",27)+cloth(397,412,"#b9a7d8",18)+pole(420,392)+
-    (([a,b],[c,d])=>`<path d="M${a} ${b}Q${(a+c)/2} ${(b+d)/2+4} ${c} ${d}" stroke="#3a2b45" stroke-width="1.3" fill="none"/>`)(P(288,392,z+38),P(420,392,z+38));
+  const cloth=(a,b,c,len)=>poly([P(lx+a,ly,z+36),P(lx+b,ly,z+35),P(lx+b,ly,z+35-len),P(lx+a,ly,z+36-len)],c)+poly([P(lx+a,ly,z+36),P(lx+a+5,ly,z+36),P(lx+a+5,ly,z+36-len),P(lx+a,ly,z+36-len)],dark(c,.12));
+  return mat(x0+24,y0+22,7,3)+mat(x0+24,y0+62,7,2)+mat(x0+100,y0+22,5,3)+(x1-x0<330?"":onF(lx+8,ly-8,z,`<rect width="118" height="16" fill="#3a2b45" opacity=".2"/>`)+
+    pole(lx,ly)+cloth(8,38,"#f3ece2",27)+cloth(43,64,"#e8b7bd",20)+cloth(69,104,"#f3ece2",27)+cloth(109,124,"#b9a7d8",18)+pole(lx+132,ly)+
+    (([a,b],[c,d])=>`<path d="M${a} ${b}Q${(a+c)/2} ${(b+d)/2+4} ${c} ${d}" stroke="#3a2b45" stroke-width="1.3" fill="none"/>`)(P(lx,ly,z+38),P(lx+132,ly,z+38)));
 }
+const TOP=(TWO?UP*2:UP)+14, VB=[-(PD*CX+11),-TOP,(PW+PD)*CX+22,(PW+PD)*SY+28+TOP];
+const PARTS=(()=>{
+  const p=PLAN, [a,b,c,d]=YARD, [gx,gy]=P((a+c)/2,(b+d)/2), L=[...HOUSE.rooms.map(roomPart),...HOUSE.rooms.flatMap(galleryParts),...p.blocks.map(blockPart)];
+  L.push({box:[a,b,c,d,0,0],svg:`<ellipse cx="${gx}" cy="${gy+2}" rx="${(c-a)*.7}" ry="${(d-b)*.34}" fill="url(#lampGlow)" opacity=".8"/>`});
+  if(p.hauz){const [x,y,w,l]=p.hauz;L.push({box:[x,y,x+w,y+l,0,4],svg:hauz(x,y,w,l)})}
+  if(p.tapchan){const [x,y,w,l]=p.tapchan;L.push({box:[x,y,x+w,y+l,0,30],svg:tapchan(x,y,w,l)})}
+  if(p.ayvan){const v=p.ayvan;L.push({box:[...v,0,UP],svg:ayvan(...v)})}
+  if(p.stairs) L.push(stairsPart(p.stairs));
+  (p.trees||[]).forEach(([x,y,f],i)=>L.push({box:[x-14,y-14,x+14,y+14,0,124],svg:tree(x,y,f,12+i)}));
+  if(p.lights){const [[x,y,z=H+4],[u,v,w=H]]=p.lights;L.push({box:[Math.min(x,u),Math.min(y,v),Math.max(x,u),Math.max(y,v),Math.min(z,w)-22,Math.max(z,w)],svg:lights([x,y,z],[u,v,w],Math.max(6,Math.round(Math.hypot(x-u,y-v)/25)))})}
+  return paint(L);
+})();
 function house(){
-  const R=Object.fromEntries(HOUSE.rooms.map(r=>[r.id,roomSvg(r)]));
-  const [gx,gy]=P(210,440,20);
-  return `<svg viewBox="-392 -78 784 546" aria-hidden="true" focusable="false">
+  const [a,b,c,d]=YARD;
+  return `<svg viewBox="${VB.map(v=>v.toFixed(1)).join(" ")}" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffdf9c" stop-opacity=".62"/><stop offset=".5" stop-color="#ffcf70" stop-opacity=".2"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>
       <pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse" patternTransform="matrix(${CX} ${SY} ${-CX} ${SY} 0 0)"><path d="M0 0H24M0 6H24M0 0V6M12 6V12" stroke="var(--yard-line)" stroke-width="1.1" fill="none"/></pattern>
     </defs>
-    ${top_(4,4,468,468,-10,"#0b1f42",'opacity=".4"')}
-    ${box(-10,-10,450,450,-10,0,"var(--base)","#47394f","#382d44")}
-    ${top_(100,100,340,340,0,"var(--yard)")}${top_(100,100,340,340,0,"url(#brick)")}
-    ${R.anor}${R.tut}${R.behi}
-    ${box(0,270,100,340,0,50,"var(--roof)","var(--wall-l)","var(--wall-r)")}${onX(100,340,50,door(22,22,36,50))}${lid(0,270,100,340,48)}
-    <ellipse cx="0" cy="222" rx="170" ry="80" fill="url(#lampGlow)" opacity=".8"/>
-    ${hauz(132,112,78,54)}${tapchan(124,208,58,62)}${tree(292,284)}
-    ${lights([100,100,H+4],[345,225,H],11)}
-    ${R.orik}${ayvan(340,215,440,340)}
-    ${box(0,340,440,440,0,LOW,"var(--roof)","var(--wall-l)","var(--wall-r)")}${lid(0,340,440,440,LOW)}${roofLife(LOW+6)}
-    ${onY(0,440,LOW,`<path d="M168 ${LOW}V-12h84V${LOW}z" fill="var(--roof)"/><path d="M168-12h84v5h-84z" fill="var(--lit-top)"/>`+door(188,44,44,LOW))}
-    <ellipse cx="${gx}" cy="${gy}" rx="78" ry="54" fill="url(#lampGlow)" opacity=".75"/>
+    ${top_(4,4,PW+28,PD+28,-10,"#0b1f42",'opacity=".4"')}
+    ${box(-10,-10,PW+10,PD+10,-10,0,"var(--base)","#47394f","#382d44")}
+    ${top_(a,b,c,d,0,"var(--yard)")}${top_(a,b,c,d,0,"url(#brick)")}
+    ${[...HOUSE.rooms,...PLAN.blocks].filter(o=>floorOf(o)===1).map(o=>top_(...o.box,0,"var(--yard-line)")).join("")}
+    ${PARTS.map(p=>p.svg).join("")}
   </svg>`;
 }
 
 /* Xona yorliqlari: chizma ustidagi haqiqiy tugmalar */
-const VB=[-392,-78,784,546], pct=([x,y])=>[(x-VB[0])/VB[2]*100,(y-VB[1])/VB[3]*100];
+const pct=([x,y])=>[(x-VB[0])/VB[2],(y-VB[1])/VB[3]];
 function tagPos(r,open){
-  const [x0,y0,x1,y1]=r.box;
-  if(!open) return pct(P((x0+x1)/2,(y0+y1)/2,H+6));
-  return pct(P(...r.tag));
+  const [x0,y0,x1,y1]=r.box, z=zOf(r), sd=side(r);
+  if(!open) return pct(P((x0+x1)/2,(y0+y1)/2,z+UP));
+  return pct(P(...(r.tag||(sd==="y"?[x0*.05+x1*.95,y0,z+H+44]:sd==="x"?[x0,y0*.15+y1*.85,z+H+44]:x0>=YARD[2]?[x1+24,(y0+y1)/2,z-14]:[(x0+x1)/2,y1+24,z-14]))));
 }
-$("stage").innerHTML = house()+HOUSE.rooms.map(r=>`<button type="button" class="tag" data-id="${r.id}" aria-pressed="false" aria-label="${r.name}, ${r.type.toLowerCase()}, $${r.usd} a night">${r.name} <span>$${r.usd}</span></button>`).join("");
-const placeTags = id => document.querySelectorAll(".tag").forEach(t=>{const [l,p]=tagPos(byId(t.dataset.id),t.dataset.id===id);t.style.left=l+"%";t.style.top=p+"%"});
-placeTags(null);
+$("stage").insertAdjacentHTML("beforeend",house()+HOUSE.rooms.map(r=>`<button type="button" class="tag" data-id="${r.id}" aria-pressed="false" aria-label="${r.name}, ${r.type.toLowerCase()}${TWO?floorOf(r)===2?", upstairs":", ground floor":""}, $${r.usd} a night">${r.name} <span>$${r.usd}</span></button>`).join(""));
+/* Yorliqlar bir-biriga yopishsa, ozgina suriladi. Ochiq xonaning yorlig'i joyida qoladi */
+let openId=null; const NODES=PARTS.map(()=>null); { let i=0; const g=[...document.querySelectorAll("#stage svg>.part")]; PARTS.forEach((p,k)=>{if(/^\s*<g class="[^"]*part/.test(p.svg)) NODES[k]=g[i++]}) }
+function placeTags(){
+  const W=$("stage").clientWidth, T=W*VB[3]/VB[2], L=[...document.querySelectorAll(".tag:not([hidden])")].map(t=>{const r=byId(t.dataset.id),[l,p]=tagPos(r,r.id===openId),w=t.offsetWidth+4;return {t,open:r.id===openId,w,h:t.offsetHeight+4,x:Math.max(w/2+4,Math.min(W-w/2-4,l*W)),y:p*T}});
+  const F=$("floors"); if(!F.hidden&&getComputedStyle(F).position==="absolute") L.push({fix:true,open:true,w:F.offsetWidth+12,h:F.offsetHeight+12,x:F.offsetLeft+F.offsetWidth/2,y:F.offsetTop+F.offsetHeight/2});
+  for(let k=0;k<40;k++){let moved=false; L.forEach((a,i)=>L.slice(i+1).forEach(b=>{const ox=(a.w+b.w)/2-Math.abs(a.x-b.x), oy=(a.h+b.h)/2-Math.abs(a.y-b.y); if(ox<=.5||oy<=.5) return; moved=true; const s=a.y<=b.y?-1:1; if(b.fix){if(ox<oy) a.x+=ox; else a.y+=oy} else if(a.open) b.y-=s*oy; else if(b.open) a.y+=s*oy; else {a.y+=s*oy/2;b.y-=s*oy/2}})); if(!moved) break}
+  L.filter(a=>a.t).forEach(a=>{a.t.style.left=a.x/W*100+"%";a.t.style.top=a.y/T*100+"%"});
+}
+/* Qavat: 1-qavat tanlansa, 2-qavat ko'tarilib ketadi */
+function setFloor(n){
+  $("stage").dataset.floor=n;
+  document.querySelectorAll(".tag").forEach(t=>t.hidden=TWO&&floorOf(byId(t.dataset.id))!==n);
+  document.querySelectorAll("#floors button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.f===n));
+}
+if(TWO){
+  const count=f=>{const n=HOUSE.rooms.filter(r=>floorOf(r)===f).length;return n+(n===1?" room":" rooms")};
+  $("floors").innerHTML=[[2,"Upstairs"],[1,"Ground floor"]].map(([f,t])=>`<button type="button" data-f="${f}" aria-pressed="false"><b>${t}</b> ${count(f)}</button>`).join(""); $("floors").hidden=false;
+}
+setFloor(TWO?2:1); placeTags();
+new ResizeObserver(placeTags).observe($("stage")); document.fonts?.addEventListener?.("loadingdone",placeTags);
 
 /* ---------- So'zanalar: gullar karavotlarni, eni xona kattaligini bildiradi ---------- */
 const THREAD="#fff1d2", LAPIS="#17407f";
-const LEAF={behi:"#3f7a4c",anor:"#8cb56b",tut:"#93bf78",orik:"#2f6b4a"};
+const LEAF={behi:"#3f7a4c",anor:"#8cb56b",tut:"#93bf78",orik:"#2f6b4a",uzum:"#a9d38f",gilos:"#9ccb86",olma:"#a9d38f",bodom:"#3f7a4c"};
 /* Meva: uchi yuqoriga qaragan, radiusi 10 */
 const FRUIT = {
   behi: (c,l,k=THREAD)=>`<path d="M0-9C5-11 10-5 10 1S6 11 0 11-10 7-10 1-5-11 0-9Z" fill="${c}"/><path d="M-3-9 0-13 3-9Z" fill="${l}"/><path d="M-5-2q1-4 4-5" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
   anor: (c,l,k=THREAD)=>`<circle cy="1" r="9.6" fill="${c}"/><path d="M-5-7-6-14-2-10 0-15 2-10 6-14 5-7Z" fill="${c}"/><path d="M0-4C5-2 5 6 0 8-5 6-5-2 0-4Z" fill="${k}"/><g fill="${c}"><circle cy="-.5" r="1.4"/><circle cx="-1.8" cy="2.4" r="1.4"/><circle cx="1.8" cy="2.4" r="1.4"/><circle cy="5" r="1.4"/></g>`,
   tut:  (c,l,k=THREAD)=>[[0,-8],[-4,-4],[4,-4],[0,-2.5],[-5.5,1],[5.5,1],[0,3],[-4,6],[4,6],[0,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${c}"/><circle cx="${x-.9}" cy="${y-1}" r="1" fill="${k}"/>`).join("")+`<path d="M0-10V-15" stroke="${l}" stroke-width="2"/>`,
-  orik: (c,l,k=THREAD)=>`<circle r="9.8" fill="${c}"/><path d="M0-9.6C5-4 5 4 1 9.6" stroke="${k}" stroke-width="2" fill="none"/><path d="M0-10C2-16 8-16 11-14 8-10 4-9 0-10Z" fill="${l}"/>`
+  orik: (c,l,k=THREAD)=>`<circle r="9.8" fill="${c}"/><path d="M0-9.6C5-4 5 4 1 9.6" stroke="${k}" stroke-width="2" fill="none"/><path d="M0-10C2-16 8-16 11-14 8-10 4-9 0-10Z" fill="${l}"/>`,
+  uzum: (c,l,k=THREAD)=>[[-6.4,-4],[0,-5.2],[6.4,-4],[-3.4,1.4],[3.4,1.4],[0,7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x-1.2}" cy="${y-1.2}" r="1.1" fill="${k}"/>`).join("")+`<path d="M0-9V-14M0-11Q7-17 11-11 6-8 0-11Z" stroke="${l}" stroke-width="1.6" fill="${l}"/>`,
+  gilos:(c,l,k=THREAD)=>`<path d="M-5 3Q-5-7 1-13 6-6 5 4" stroke="${l}" stroke-width="1.8" fill="none"/><path d="M1-13Q8-17 12-10 6-7 1-13Z" fill="${l}"/><circle cx="-5" cy="5" r="5.2" fill="${c}"/><circle cx="5.4" cy="6" r="5.2" fill="${c}"/><circle cx="-6.6" cy="3.4" r="1.4" fill="${k}"/><circle cx="3.8" cy="4.4" r="1.4" fill="${k}"/>`,
+  olma: (c,l,k=THREAD)=>`<path d="M0-6C4-10 11-7 10 1 9 8 4 11 0 9-4 11-9 8-10 1-11-7-4-10 0-6Z" fill="${c}"/><path d="M0-6V-12" stroke="${l}" stroke-width="2"/><path d="M0-9Q6-16 11-11 7-6 0-9Z" fill="${l}"/><path d="M-6-1q0-4 3-5" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  bodom:(c,l,k=THREAD)=>`<path d="M0-13C7-6 9 2 5 8 2 12-2 12-5 8-9 2-7-6 0-13Z" fill="${c}"/><path d="M0-7V8M-3-2Q-4 3-2 7M3-2Q4 3 2 7" stroke="${k}" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M0-12Q-7-15-10-9-4-7 0-12Z" fill="${l}"/>`
 };
 const PETAL = {
   behi: (R,c)=>ring(14,a=>`<circle transform="rotate(${a})" cy="${-R*.88}" r="${R*.17}" fill="${c}"/>`),
@@ -523,6 +670,9 @@ const PETAL = {
   tut:  (R,c)=>ring(26,a=>`<circle transform="rotate(${a})" cy="${-R*.9}" r="${R*.075}" fill="${c}"/>`)+ring(26,a=>`<circle transform="rotate(${a})" cy="${-R*1.05}" r="${R*.05}" fill="${THREAD}"/>`,360/52),
   orik: (R,c)=>ring(12,a=>`<path transform="rotate(${a})" d="M0 ${-R*.74}C${R*.24} ${-R*.86} ${R*.14} ${-R*1.04} 0 ${-R*1.08}C${-R*.14} ${-R*1.04} ${-R*.24} ${-R*.86} 0 ${-R*.74}Z" fill="${c}"/>`)
 };
+PETAL.uzum=PETAL.tut; PETAL.gilos=PETAL.behi; PETAL.olma=PETAL.anor; PETAL.bodom=PETAL.orik;
+/* Matoning eni xona kattaligi. Eng kichik ikki kishilik xonaga ham katta gul sig'sin */
+const CLOTH=Math.max(12,196/Math.min(99,...HOUSE.rooms.filter(r=>r.beds.includes("d")).map(r=>r.m2)));
 function flower(x,y,R,id,c){
   const l=LEAF[id], n=R>60?8:6, k=R/(n===8?52:46);
   return `<g transform="translate(${x} ${y})">${PETAL[id](R,LAPIS)}<circle r="${R*.82}" fill="${THREAD}"/><circle r="${R*.77}" fill="none" stroke="${c}" stroke-width="${R*.025}"/>
@@ -535,7 +685,7 @@ function sprig(x,y,rot,s,id,c,flip=1){
   return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s*flip} ${s})"><path d="M0 0C10-14 2-30 14-44" stroke="${l}" stroke-width="2.6" fill="none"/>${lf(4,-9,-14)}${lf(5,-20,196)}${lf(7,-30,-24)}<g transform="translate(17 -54) rotate(16) scale(.95)">${FRUIT[id](THREAD,l,c)}</g></g>`;
 }
 function suzani(r){
-  const w=r.m2*12, h=330, b=24, c=r.color, d=dark(c,r.id==="tut"?.42:.3), id=r.id; let s="";
+  const id=r.fruit||r.id, w=Math.round(r.m2*CLOTH), h=330, b=24, c=r.color, d=dark(c,id==="tut"?.42:.3); let s="";
   s+=`<rect width="${w}" height="${h}" fill="${d}"/><rect x="${b}" y="${b}" width="${w-2*b}" height="${h-2*b}" fill="${c}"/><rect x="${b}" y="${b}" width="${w-2*b}" height="${h-2*b}" fill="none" stroke="${THREAD}" stroke-width="2.4"/>`;
   // hoshiya: meva va barg navbat bilan
   const run=(len,put)=>{const n=Math.round(len/21)|1, st=len/n; for(let i=0;i<n;i++) put(b+(i+.5)*st,i%2)};
@@ -543,23 +693,28 @@ function suzani(r){
   run(w-2*b,(p,o)=>{mark(p,b/2,0,o);mark(p,h-b/2,180,o)}); run(h-2*b,(p,o)=>{mark(b/2,p,-90,o);mark(w-b/2,p,90,o)});
   [[0,0],[w-b,0],[0,h-b],[w-b,h-b]].forEach(([x,y])=>s+=`<rect x="${x}" y="${y}" width="${b}" height="${b}" fill="${LAPIS}"/>`+ring(6,a=>`<circle cx="${x+b/2+6*Math.cos(a*Math.PI/180)}" cy="${y+b/2+6*Math.sin(a*Math.PI/180)}" r="2.4" fill="${THREAD}"/>`));
   // gullar: ikki kishilik karavot katta, bir kishilik kichik
-  const big=r.beds.filter(k=>k==="d").length, small=r.beds.length-big, BR=69, SR=40;
-  const rows=[]; if(big) rows.push(Array(big).fill(BR)); if(small) w>260?rows.push(Array(small).fill(SR)):rows.push(...Array.from({length:small},()=>[SR]));
+  const big=r.beds.filter(k=>k==="d").length, small=r.beds.length-big, iw=w-2*b, BR=Math.min(69,iw/(big||1)/2.12), SR=Math.min(40,w>260?iw/(small||1)/2.12:iw/2.1);
+  let rows=[]; if(big) rows.push(Array(big).fill(BR)); if(small) w>260?rows.push(Array(small).fill(SR)):rows.push(...Array.from({length:small},()=>[SR]));
+  const tall=rows.reduce((t,q)=>t+q[0]*2.12,0), fit=Math.min(1,(h-2*b-10)/tall); if(fit<1) rows=rows.map(q=>q.map(R=>R*fit));
   const free=h-2*b-rows.reduce((t,q)=>t+q[0]*2.12,0), gap=free/(rows.length+1); let y=b;
-  const at=[]; rows.forEach(q=>{y+=gap+q[0]*1.06; q.forEach((R,i)=>at.push([w/2+(i-(q.length-1)/2)*(w-2*b)*.5,y,R])); y+=q[0]*1.06;});
+  const at=[]; rows.forEach(q=>{y+=gap+q[0]*1.06; q.forEach((R,i)=>at.push([w/2+(i-(q.length-1)/2)*iw/Math.max(2,q.length),y,R])); y+=q[0]*1.06;});
   // bo'sh joylardagi novdalar
-  const e=b+9;
-  if(rows.length===1&&w<160){s+=sprig(w/2-6,h/2-at[0][2]*1.2,0,1,id,c)+sprig(w/2-6,h-e,0,1,id,c)}
-  else if(rows.length===1){s+=sprig(e+6,e+56,-4,.86,id,c)+sprig(w-e-6,e+56,4,.86,id,c,-1)+sprig(e+6,h-e,-4,.86,id,c)+sprig(w-e-6,h-e,4,.86,id,c,-1)}
-  else if(w>260){s+=sprig(e+4,h-e-108,8,.95,id,c)+sprig(w-e-4,h-e-108,-8,.95,id,c,-1)+sprig(w/2-5,h-e-8,0,.78,id,c)+sprig(e+16,e+62,0,.9,id,c)+sprig(w-e-16,e+62,0,.9,id,c,-1)}
-  else {s+=sprig(e+2,h/2+22,-6,.8,id,c)+sprig(w-e-2,h/2+22,6,.8,id,c,-1)+sprig(e+2,h-e,-4,.7,id,c)+sprig(w-e-2,h-e,4,.7,id,c,-1)+sprig(e+2,e+48,-4,.7,id,c)+sprig(w-e-2,e+48,4,.7,id,c,-1)}
+  const e=b+9, put=(x,y,rot,k,id,c,f=1)=>at.some(([fx,fy,R])=>Math.hypot(x+f*17*k-fx,y-46*k-fy)<R+9*k)?"":sprig(x,y,rot,k,id,c,f);   // gulga tegsa, qo'yilmaydi
+  if(rows.length===1&&w<160){s+=put(w/2-6,h/2-at[0][2]*1.2,0,1,id,c)+put(w/2-6,h-e,0,1,id,c)}
+  else if(rows.length===1){s+=put(e+6,e+56,-4,.86,id,c)+put(w-e-6,e+56,4,.86,id,c,-1)+put(e+6,h-e,-4,.86,id,c)+put(w-e-6,h-e,4,.86,id,c,-1)}
+  else if(w>260){s+=put(e+4,h-e-108,8,.95,id,c)+put(w-e-4,h-e-108,-8,.95,id,c,-1)+put(w/2-5,h-e-8,0,.78,id,c)+put(e+16,e+62,0,.9,id,c)+put(w-e-16,e+62,0,.9,id,c,-1)}
+  else {s+=put(e+2,h/2+22,-6,.8,id,c)+put(w-e-2,h/2+22,6,.8,id,c,-1)+put(e+2,h-e,-4,.7,id,c)+put(w-e-2,h-e,4,.7,id,c,-1)+put(e+2,e+48,-4,.7,id,c)+put(w-e-2,e+48,4,.7,id,c,-1)}
   at.forEach(([x,yy,R])=>s+=flower(x,yy,R,id,c));
   const n=Math.round(w/7), fringe=Array.from({length:n},(_,i)=>`M${((i+.5)*w/n).toFixed(1)} ${h}v${9+(i%3)}`).join("");
   return `<svg viewBox="0 0 ${w} ${h+13}" aria-hidden="true" focusable="false"><path d="${fringe}" stroke="${d}" stroke-width="2.6"/>${s}<rect width="${w}" height="${h}" fill="url(#stitch)"/></svg>`;
 }
 document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="stitch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 .6H3.2" stroke="#fff" stroke-opacity=".12" stroke-width="1"/><path d="M0 2.2H3.2" stroke="#1b1430" stroke-opacity=".08" stroke-width=".8"/></pattern></defs></svg>`);
-$("rail").style.setProperty("--cols",HOUSE.rooms.map(r=>r.m2+"fr").join(" "));
-$("rail").innerHTML = HOUSE.rooms.map(r=>`<li><button type="button" class="cloth" data-id="${r.id}" style="--m2:${r.m2}"><span class="art">${suzani(r)}</span><span><strong>${r.name}</strong><span class="d">${r.text}, ${r.m2}\u00a0m²</span><span class="p">$${r.usd} a night</span><span class="go">Choose dates</span></span></button></li>`).join("");
+/* Har qavat alohida dorda, bir dorda ko'pi bilan 4 ta. Qisqa qatorda o'ng tomoni bo'sh qoladi, shunda enlarni solishtirsa bo'ladi */
+{
+  const rows=(TWO?[2,1]:[1]).flatMap(f=>{const L=HOUSE.rooms.filter(r=>!TWO||floorOf(r)===f), n=Math.ceil(L.length/4), k=Math.ceil(L.length/n); return Array.from({length:n},(_,i)=>({f,first:i===0,L:L.slice(i*k,(i+1)*k)}))}).filter(q=>q.L.length);
+  const sum=q=>q.L.reduce((t,r)=>t+r.m2,0), most=Math.max(...HOUSE.rooms.map(r=>r.m2)), wide=Math.max(most*2.5,...rows.map(sum));
+  $("rails").innerHTML=rows.map(q=>`${TWO&&q.first?`<h3 class="lvl">${q.f===2?"Upstairs":"Ground floor"}</h3>`:""}<ul class="rail" style="--cols:${q.L.map(r=>r.m2+"fr").join(" ")}${wide-sum(q)>1?` ${wide-sum(q)}fr`:""}">${q.L.map(r=>`<li><button type="button" class="cloth" data-id="${r.id}" style="--w:${r.m2/most}"><span class="art">${suzani(r)}</span><span><strong>${r.name}</strong><span class="d">${r.text}, ${r.m2}\u00a0m²</span><span class="p">$${r.usd} a night</span><span class="go">Choose dates</span></span></button></li>`).join("")}</ul>`).join("");
+}
 
 /* ---------- Yo'l chizig'i ---------- */
 const SIGHT = {
@@ -619,18 +774,26 @@ two.addEventListener("change",()=>drawCal());
 /* ---------- Xona tanlash va xabar ---------- */
 let room=HOUSE.rooms[0], message="", party=2;   // party: mehmon tanlagan son, kichik xonani ko'rib qaytganda ham saqlanadi
 const uzs=usd=>"about "+(Math.round(usd*HOUSE.uzsPerUsd/1000)*1000).toLocaleString("en-US")+" soʻm";
-$("fRoom").innerHTML=HOUSE.rooms.map(r=>`<option value="${r.id}">${r.name}, $${r.usd}</option>`).join("");
+const options=L=>L.map(r=>`<option value="${r.id}">${r.name}, $${r.usd}</option>`).join(""), lastOn={};   // lastOn: har qavatda oxirgi ko'rilgan xona
+$("fRoom").innerHTML=TWO?[[2,"Upstairs"],[1,"Ground floor"]].map(([f,t])=>`<optgroup label="${t}">${options(HOUSE.rooms.filter(r=>floorOf(r)===f))}</optgroup>`).join(""):options(HOUSE.rooms);
 
+/* Karavotni to'sib turgan daraxt, zina yoki xona xiralashadi */
+function blockers(r){
+  const pts=dots(BED[r.id],zOf(r)+10);
+  return PARTS.map(p=>p.id!==r.id&&!(p.up&&!zOf(r))&&pts.filter(q=>hides(p.box,q)).length>pts.length*(p.id?.55:.3));
+}
 function openRoom(id){
+  openId=id; const r=byId(id), veil=blockers(r); setFloor(floorOf(r));
   document.querySelectorAll(".room").forEach(g=>g.classList.toggle("open",g.dataset.id===id));
   document.querySelectorAll(".tag").forEach(t=>t.setAttribute("aria-pressed",t.dataset.id===id));
-  placeTags(id);
+  NODES.forEach((g,i)=>g?.classList.toggle("veil",!!veil[i]));
+  placeTags();
 }
 function select(id,open=true){
-  room=byId(id);
+  room=byId(id); lastOn[floorOf(room)]=id;
   const st=document.documentElement.style; st.setProperty("--c",room.color); st.setProperty("--on",room.on); st.setProperty("--c-soft",light(room.color,.72));
   $("pName").textContent=room.name+" room";
-  $("pDesc").textContent=`${room.type}. ${room.text}, ${room.m2}\u00a0m², window to the courtyard.`;
+  $("pDesc").textContent=`${room.type}${TWO?floorOf(room)===2?", upstairs":", ground floor":""}. ${room.text}, ${room.m2}\u00a0m², ${room.view||"window to the courtyard"}.`;
   $("pUsd").textContent="$"+room.usd; $("pUzs").textContent=uzs(room.usd);
   $("bName").textContent=room.name+" room"; $("bCost").textContent="$"+room.usd+" a night";
   $("fRoom").value=id;
@@ -656,7 +819,8 @@ function compose(){
 function after(t,cls=""){ $("after").className="after "+cls; $("after").textContent=t; }
 
 document.querySelectorAll(".tag,.room").forEach(el=>el.addEventListener("click",()=>{clearTimeout(first);select(el.dataset.id)}));
-document.querySelectorAll(".tag").forEach(t=>["mouseenter","mouseleave"].forEach(ev=>t.addEventListener(ev,()=>document.querySelector(`.room[data-id="${t.dataset.id}"]`).classList.toggle("hot",ev==="mouseenter"))));
+document.querySelectorAll(".tag,.room").forEach(t=>["mouseenter","mouseleave"].forEach(ev=>t.addEventListener(ev,()=>document.querySelectorAll(`.room[data-id="${t.dataset.id}"]`).forEach(g=>g.classList.toggle("hot",ev==="mouseenter")))));
+$("floors").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b||b.getAttribute("aria-pressed")==="true"&&openId) return; clearTimeout(first); select(lastOn[b.dataset.f]||HOUSE.rooms.find(r=>floorOf(r)===+b.dataset.f).id)});
 document.querySelectorAll(".cloth").forEach(b=>b.addEventListener("click",()=>{clearTimeout(first);select(b.dataset.id);$("dates").scrollIntoView()}));
 $("fRoom").addEventListener("change",e=>select(e.target.value));
 $("fGuests").addEventListener("change",e=>{party=+e.target.value;compose()});
