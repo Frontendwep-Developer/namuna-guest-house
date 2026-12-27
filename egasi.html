@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Namuna Guest House: egasi paneli</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2a57">
+<!-- Bu faylni qo'lda o'zgartirmang: uy-yasa.mjs uni egasi-andoza.html va uyning index.html faylidan yasaydi -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* [panel: egasi paneli ham shu uslubni oladi, uy-yasa.mjs ko'chiradi */
+/* Asosiy shrift kelguncha turadigan tizim shriftlari. Eni tenglashtirilgan, shunda shrift almashganda sahifa surilmaydi */
+@font-face{font-family:"Vaqt S";src:local("Segoe UI");size-adjust:86.6%}
+@font-face{font-family:"Vaqt S";src:local("Segoe UI Bold");font-weight:700;size-adjust:82.8%}
+@font-face{font-family:"Vaqt R";src:local("Roboto");size-adjust:94.1%}
+@font-face{font-family:"Vaqt A";src:local("Helvetica Neue"),local("Arial");size-adjust:86.7%}
+@font-face{font-family:"Vaqt A";src:local("Helvetica Neue Bold"),local("Arial Bold");font-weight:700;size-adjust:82.3%}
+@font-face{font-family:"Vaqt G";src:local("Georgia Bold");font-weight:700;size-adjust:80.9%}
+:root{
+  /* Sahifa ranglari */
+  --night:#0f2a57; --lapis:#17407f; --lamp:#ffcf70; --lamp-hot:#ffdf9c;
+  --ink:#1b2440; --soft:#535d79; --line:#cfd7e6; --pale:#edf2fa; --paper:#fff;
+  --leaf:#3f7a4c; --focus:#f0a02c; --error:#a3132c;
+  --note:#ffe39a; --note-ink:#3a2b00;
+  --wa:#25d366; --wa-hover:#45e282; --wa-ink:#062b15; --bubble:#dff6e3; --chat:#e3eae4; --chat-top:#0c5a48;
+  /* Uy chizmasi: kechki loy devorlar va yoritilgan xona */
+  --roof:#c4a48c; --roof-in:#a98a77; --wall-l:#9b796b; --wall-r:#755a61; --base:#5b4a5c;
+  --yard:#b89b84; --yard-line:#a2856f; --wood:#7a4f2c; --wood-dk:#5a3820; --wood-lt:#b17f4c;
+  --lit-l:#fde8bd; --lit-r:#f4d49b; --lit-floor:#d79d5b; --lit-top:#fff3d6;
+  --water:#3f9db8; --water-lt:#8fd0dd;
+  /* Tanlangan xona rangi (skript almashtiradi) */
+  --c:#d9b310; --c-soft:#f4eabd; --on:#1b2440;
+  /* O'lchamlar */
+  --r:10px; --gap:1.25rem; --sec:clamp(4rem,7vw,6rem); --pic:17.5rem; --soz:8.75rem;
+  --body:"Alegreya Sans","Vaqt S","Vaqt R","Vaqt A",system-ui,sans-serif;
+  --head:"Alegreya","Vaqt G",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem;-webkit-text-size-adjust:100%}
+/* Boshqa tilda ochilsa, inglizcha matn bir lahza ham ko'rinmasin */
+html:not([lang=en]):not(.said) [data-t]{visibility:hidden}
+body{margin:0;font:400 1.125rem/1.5 var(--body);color:var(--ink);background:var(--paper);font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance}
+h1{font-size:clamp(3.1rem,6.4vw,5.6rem);font-weight:800;line-height:.94;letter-spacing:-.015em}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);font-weight:800;line-height:1.05;letter-spacing:-.01em}
+h3{font-size:1.5rem;font-weight:700;line-height:1.15}
+p{margin:0;max-width:60ch;text-wrap:pretty}
+a{color:var(--lapis)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.nb{white-space:nowrap}
+.wrap{width:min(1240px,100% - 2rem);margin-inline:auto}
+section{padding-top:var(--sec)}
+.intro-p{margin-top:.9rem;font-size:1.25rem;line-height:1.45}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:.6rem 1.5rem;border-radius:var(--r);border:0;font-weight:700;font-size:1.15rem;line-height:1.2;text-decoration:none;text-align:center;transition:background .15s,transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn.lamp{background:var(--lamp);color:var(--ink)}
+.btn.lamp:hover{background:var(--lamp-hot)}
+.btn.wa{background:var(--wa);color:var(--wa-ink)}
+.btn.wa:hover{background:var(--wa-hover)}
+.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.line:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* panel] */
+/* [panel */
+.cal-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3rem}
+.cal-top button{border:0;background:none;font-weight:700;color:var(--lapis);min-height:2.75rem;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.cal-top button:hover{text-decoration-color:currentColor}
+.cal-top button:disabled{visibility:hidden}
+.hint{font-weight:700;font-size:1.2rem;margin:1.6rem 0 .35rem;max-width:none}
+.months{display:grid;gap:2.5rem;align-items:start}
+.month{width:100%;border-collapse:collapse;table-layout:fixed}
+.month caption{font:700 1.45rem/1.2 var(--head);text-align:left;padding-bottom:.6rem}
+.month th{font-weight:500;color:var(--soft);font-size:1rem;padding-bottom:.25rem}
+.month td{padding:2px 0;text-align:center;background-clip:content-box!important}
+.month td.mid{background:var(--c-soft)}
+.month td.a.has{background:linear-gradient(90deg,transparent 50%,var(--c-soft) 50%)}
+.month td.b{background:linear-gradient(90deg,var(--c-soft) 50%,transparent 50%)}
+.day{display:block;margin:auto;width:100%;max-width:3.1rem;aspect-ratio:1;min-height:2.75rem;border:0;background:none;border-radius:50%;font-weight:500;font-size:1.15rem;padding:0}
+@media (hover:hover){.day:hover:not(:disabled):not([aria-disabled=true]):not([aria-pressed=true]){background:var(--paper);box-shadow:inset 0 0 0 2px var(--lapis)}}
+.day:disabled{color:var(--soft);opacity:.45;cursor:not-allowed}
+.day[aria-disabled=true]{color:var(--soft);text-decoration:line-through;text-decoration-thickness:2px;background:var(--pale);cursor:not-allowed}
+.day[aria-pressed=true]{background:var(--c);color:var(--on);font-weight:700}
+.key{margin-top:1rem;color:var(--soft)}
+.key:empty{display:none}
+/* Xona surat bilan tanlanadi */
+.choose{scroll-margin-top:1rem;border:0;margin:0;padding:0;min-width:0}
+.choose legend{padding:0;margin-bottom:.5rem;font-weight:700}
+.choose p{margin:1rem 0 .5rem;color:var(--soft)}
+.choose p:first-child{margin-top:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .8rem}
+.opts.dense{grid-template-columns:repeat(auto-fill,minmax(6rem,1fr))}
+.opt{position:relative;display:block;cursor:pointer;line-height:1.25}
+.opt input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.opt-pic{display:block;position:relative;aspect-ratio:3/2;border-radius:var(--r);outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s}
+.opt-pic img,.opt-pic>svg{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.opt-pic i{position:absolute;right:.4rem;top:.4rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--mine);display:none}
+.opt-pic i::after{content:"";position:absolute;left:36%;top:19%;width:28%;height:48%;border:solid var(--on-mine);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.opt b{display:block;margin-top:.55rem}
+.opt:hover .opt-pic{outline-color:var(--line)}
+.opt input:checked~.opt-pic{outline-color:var(--mine)}
+.opt input:checked~.opt-pic i{display:block}
+.opt input:focus-visible~.opt-pic{outline-color:var(--focus)}
+/* panel] */
+/* ===== Egasi paneli ===== */
+:root{--tabs:4.25rem}
+body{background:var(--pale);padding-bottom:calc(var(--tabs) + 1.5rem + env(safe-area-inset-bottom))}
+h1{font-size:clamp(1.45rem,4vw,2.6rem);line-height:1.1}
+h2{font-size:1.75rem}
+.wrap{width:min(1160px,100% - 2rem)}
+.demo{background:var(--note);color:var(--note-ink);font-size:1rem;line-height:1.3;padding:.65rem 0}
+.top{background:var(--night);color:#fff;padding:.7rem 0}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.top p{color:var(--lamp)}
+.top a{flex:none;display:inline-flex;align-items:center;min-height:2.75rem;color:#fff;font-weight:700;text-underline-offset:4px}
+main section{display:none;background:var(--paper);padding:1.5rem 1rem 2rem;margin-inline:-1rem}
+main section.on{display:block}
+.tip{margin-top:.5rem;color:var(--soft);max-width:52ch}
+
+/* So'rovlar */
+.asks{list-style:none;margin:1.25rem 0 0;padding:0}
+.asks li{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.2rem 1rem;padding:1.25rem 0;border-top:1px solid var(--line)}
+.face{grid-row:1/3;display:block;aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:var(--mine)}
+.face img{display:block;width:100%;height:100%;object-fit:cover}
+.asks strong{display:flex;justify-content:space-between;gap:1rem;font:700 1.45rem/1.15 var(--head)}
+.when{color:var(--soft)}
+.do{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.9rem}
+.do .btn{min-height:3rem;padding-inline:.75rem}
+.clash{grid-column:1/-1;color:var(--error);font-weight:700;margin-top:.6rem}
+.past{margin-top:2.25rem}
+.past summary{display:flex;align-items:center;min-height:2.75rem;font-weight:700;color:var(--lapis);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.past .asks{margin-top:.5rem}
+.past .face{opacity:.55}
+.res{font-weight:700}
+.res.yes{color:var(--leaf)}
+.undo{justify-self:start;grid-column:2;border:0;background:none;padding:0;min-height:2.75rem;color:var(--lapis);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.none{margin-top:1.25rem;padding:1.5rem 1.25rem;border-radius:var(--r);background:var(--pale)}
+.none p{margin-top:.35rem}
+
+/* Band kunlar */
+.choose{margin-top:1.25rem}
+.opt-pic{background:var(--mine)}
+.opts,.opts.dense{grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem .7rem}
+.opt b{overflow-wrap:anywhere}
+.cal-top{margin-top:1.25rem}
+.month{margin-top:.35rem}
+.day[aria-pressed=true]{border-radius:var(--r)}
+
+/* Narxlar */
+.prices{margin-top:1.25rem}
+.prices label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line);font-weight:700;font-size:1.2rem}
+.prices span span{display:block;font-weight:400;font-size:1rem;color:var(--soft)}
+.prices .why{color:var(--error);font-weight:700}
+.cash{display:flex;align-items:center;gap:.4rem;font-size:1.3rem}
+.cash input{width:6rem;min-height:3.1rem;border:2px solid #7f8bab;border-radius:var(--r);padding:.3rem .7rem;font:700 1.3rem/1 var(--body);color:var(--ink);background:var(--paper);text-align:right}
+.cash input:hover{border-color:var(--lapis)}
+.cash input[aria-invalid=true]{border-color:var(--error)}
+.prices .btn{width:100%;margin-top:1.1rem}
+
+/* Natija va pastki tugmalar */
+#say{position:fixed;z-index:3;left:1rem;right:1rem;top:calc(.75rem + env(safe-area-inset-top));margin:auto;width:fit-content;max-width:min(34rem,100% - 2rem);padding:.8rem 1.1rem;border-radius:var(--r);background:var(--ink);color:#fff;font-weight:700;line-height:1.3}
+#say:empty{display:none}
+#say.bad{background:var(--error)}
+.tabs{position:fixed;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{position:relative;border:0;background:none;min-height:var(--tabs);font-weight:700;color:var(--soft);padding:0 .25rem}
+.tabs button[aria-pressed=true]{color:var(--lapis)}
+.tabs button[aria-pressed=true]::before{content:"";position:absolute;inset:-1px 18% auto;height:4px;border-radius:0 0 4px 4px;background:var(--lapis)}
+.num{display:inline-block;min-width:1.5em;margin-left:.3rem;padding:0 .4em;border-radius:1em;background:var(--lamp);color:var(--ink);font-size:1rem;line-height:1.5}
+.num:empty{display:none}
+.gate{margin:3rem auto;max-width:34rem;text-align:center}
+.gate p{margin:.75rem auto 0}
+.gate .btn{margin-top:1.25rem}
+@media (min-width:640px){.top{padding:1.1rem 0} main section{margin-inline:0;border-radius:calc(var(--r)*1.6);padding:1.75rem} main{padding-top:1.5rem} .cal{max-width:30rem}}
+/* Kompyuterda uchalasi birdan ko'rinadi */
+@media (min-width:1000px){
+  body{padding-bottom:5rem} .tabs{display:none} #say{top:auto;bottom:1.5rem}
+  main .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:1.5rem;align-items:start}
+  main section,main section.on{display:block}
+  #calBox{grid-column:2;grid-row:1/3}
+  .cal{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden><div class="wrap">Namuna panel. Bosib koʻring: oʻzgarishlar faqat shu brauzerda saqlanadi.</div></div>
+<header class="top"><div class="wrap"><div><h1>Namuna Guest House</h1><p>Egasi paneli</p></div><a href="./?lang=uz">Saytni ochish</a></div></header>
+<main>
+  <div class="gate" id="gate"><h2>Yuklanmoqda…</h2></div>
+  <div class="wrap" id="app" hidden>
+    <section id="askBox" class="on">
+      <h2>Soʻrovlar<span class="num"></span></h2>
+      <p class="tip">Mehmonning ismi va raqami WhatsApp xabarida. Avval oʻsha yerda javob yozing, keyin shu yerda belgilang.</p>
+      <div id="asks"></div>
+    </section>
+    <section id="calBox">
+      <h2>Band kunlar</h2>
+      <p class="tip">Kunni bossangiz, oʻsha kecha yopiladi. Yana bossangiz, ochiladi. Mehmon ketadigan kunni yopmang: xona kunduzi boʻshaydi.</p>
+      <fieldset class="choose"><legend>Xona</legend><div id="rooms"></div></fieldset>
+      <div class="cal">
+        <div class="cal-top"><button type="button" id="prev"></button><button type="button" id="next"></button></div>
+        <div id="month"></div>
+        <p class="key">Boʻyalgan kunlar band, saytda ular chizilgan boʻladi.</p>
+      </div>
+    </section>
+    <section id="priceBox">
+      <h2>Narxlar</h2>
+      <p class="tip">Bir kechaga, dollarda.</p>
+      <form class="prices" id="prices" novalidate></form>
+    </section>
+  </div>
+</main>
+<p id="say" role="status"></p>
+<nav class="tabs" id="tabs" aria-label="Boʻlimlar" hidden>
+  <button type="button" data-box="askBox" aria-pressed="true">Soʻrovlar<span class="num"></span></button>
+  <button type="button" data-box="calBox" aria-pressed="false">Band kunlar</button>
+  <button type="button" data-box="priceBox" aria-pressed="false">Narxlar</button>
+</nav>
+<script>
+const UY={"name":"Namuna Guest House","panel":"namuna","rooms":[{"id":"behi","name":"Behi","sleeps":2,"usd":32,"color":"#d9b310","on":"#1b2440","photo":"suratlar/behi.webp"},{"id":"anor","name":"Anor","sleeps":4,"usd":48,"color":"#b5203a","on":"#ffffff","photo":"suratlar/anor.webp"},{"id":"tut","name":"Tut","sleeps":2,"usd":34,"color":"#5a3a94","on":"#ffffff","photo":"suratlar/tut.webp"},{"id":"orik","name":"Oʻrik","sleeps":1,"usd":22,"color":"#ec7f35","on":"#1b2440","photo":"suratlar/orik.webp"}]};
+/* [holat: band kechalar, narxlar va so'rovlar. Sahifa, egasi paneli va server shu bitta koddan foydalanadi, uy-yasa.mjs ko'chiradi.
+   busy {xona:["2027-01-04",...]} shu kechasi xona band, ketadigan kun ochiq.  usd {xona:narx}.  asks so'rovlar, state: new, yes, no */
+const add=(s,n)=>{const d=new Date(s+"T12:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const isDay=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+"T12:00Z"))&&add(s,0)===s;
+const nights=(a,b)=>{const L=[]; for(let s=a;s<b&&L.length<400;s=add(s,1)) L.push(s); return L};
+const taken=(st,id,a,b)=>nights(a,b).some(s=>st.busy[id]?.includes(s));
+/* Eskirgan kechalar va bir oy oldin tugagan so'rovlar o'chadi */
+const prune=(st,today)=>({busy:Object.fromEntries(Object.entries(st.busy).map(([k,v])=>[k,v.filter(s=>s>=add(today,-1))])),usd:st.usd,asks:st.asks.filter(q=>q.out>=add(today,-30))});
+/* Bitta o'zgarish. Yangi holatni qaytaradi, bo'lmasa sababini aytib to'xtaydi: xato, band, kop */
+function change(old,op,rooms,today){
+  const st=structuredClone(prune(old,today)), stop=why=>{throw Error(why)}, r=rooms.find(x=>x.id===op.room);
+  const shut=(id,L)=>st.busy[id]=[...new Set([...(st.busy[id]||[]),...L])].sort(), free=(id,L)=>st.busy[id]=(st.busy[id]||[]).filter(s=>!L.includes(s));
+  if(op.op==="ask"){
+    if(!r||!isDay(op.in)||!isDay(op.out)||op.in<add(today,-1)||op.in>add(today,730)||op.out<=op.in||op.out>add(op.in,120)||!Number.isInteger(op.guests)||op.guests<1||op.guests>r.sleeps) stop("xato");
+    if(taken(st,r.id,op.in,op.out)) stop("band");
+    const open=st.asks.filter(q=>q.state==="new"); if(open.some(q=>["room","in","out","guests"].every(k=>q[k]===op[k]))) return st;
+    if(open.length>=60) stop("kop");
+    st.asks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),room:r.id,in:op.in,out:op.out,guests:op.guests,usd:(st.usd[r.id]??r.usd)*nights(op.in,op.out).length,at:Date.now(),state:"new"});
+  } else if(op.op==="night"){
+    if(!r||!isDay(op.night)||op.night<today||op.night>add(today,730)) stop("xato");
+    (op.on?shut:free)(r.id,[op.night]);
+  } else if(op.op==="price"){
+    const L=Object.entries(op.usd||{}); if(!L.length||L.some(([id,n])=>!rooms.some(x=>x.id===id)||!Number.isInteger(n)||n<1||n>2000)) stop("xato");
+    Object.assign(st.usd,op.usd);
+  } else if(op.op==="answer"){
+    const q=st.asks.find(x=>x.id===op.id); if(!q||!["new","yes","no"].includes(op.to)) stop("xato"); if(q.state===op.to) return st;
+    const L=nights(q.in,q.out); if(op.to==="yes"){ if(taken(st,q.room,q.in,q.out)) stop("band"); shut(q.room,L) } else if(q.state==="yes") free(q.room,L);
+    q.state=op.to;
+  } else stop("xato");
+  return st;
+}
+/* holat] */
+/* [namuna: server yo'q, hammasi shu brauzerda. Boshida misol uchun band kunlar va ikkita so'rov turadi */
+const demoKey=name=>"uy:"+name;
+function demoState(name,rooms,today){
+  try{const s=JSON.parse(localStorage.getItem(demoKey(name))); if(s?.busy&&s.usd&&s.asks) return prune(s,today)}catch{}
+  const spans=[[[2,3],[9,12],[24,26]],[[5,8],[17,19],[33,37]],[[1,2],[12,15],[28,30]],[[6,7],[14,18],[40,43]]], st={busy:{},usd:{},asks:[]};
+  rooms.forEach((r,i)=>st.busy[r.id]=spans[i%4].flatMap(([a,b])=>nights(add(today,a),add(today,b+1))));
+  [[1,10,13],[0,14,16]].forEach(([i,a,b],n)=>{const r=rooms[i%rooms.length]; st.asks.push({id:"misol"+n,room:r.id,in:add(today,a),out:add(today,b),guests:Math.min(2,r.sleeps),usd:r.usd*(b-a),at:0,state:"new"})});
+  return st;
+}
+const demoSave=(name,st)=>localStorage.setItem(demoKey(name),JSON.stringify(st));
+/* namuna] */
+const $=id=>document.getElementById(id), DEMO=UY.panel==="namuna", byId=id=>UY.rooms.find(r=>r.id===id);
+const M=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentyabr","oktyabr","noyabr","dekabr"], up=s=>s[0].toUpperCase()+s.slice(1), pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, today=()=>iso(new Date());
+const dm=s=>+s.slice(8)+"-"+M[+s.slice(5,7)-1], range=(a,b)=>`${dm(a)}dan ${dm(b)}gacha`;
+const shift=(m,n)=>{const d=new Date(m+"T12:00Z");d.setUTCMonth(d.getUTCMonth()+n,1);return d.toISOString().slice(0,10)};
+const face=r=>r.photo?`<img src="${r.photo}" alt="" width="1200" height="800" loading="lazy" decoding="async">`:"";
+const price=r=>st.usd[r.id]??r.usd;
+let st={busy:{},usd:{},asks:[]}, room=UY.rooms[0], view=shift(add(today(),6),0), spot=today(), timer;   // oy tugashiga bir hafta qolmagan bo'lsa, keyingi oydan boshlanadi
+
+function say(t,bad){ clearTimeout(timer); $("say").className=bad?"bad":""; $("say").textContent=t; timer=setTimeout(()=>$("say").textContent="",bad?9000:4000) }
+
+/* ---------- Soʻrovlar ---------- */
+function when(q){
+  if(!q.at) return "Misol uchun qoʻyilgan soʻrov"; const d=new Date(q.at), s=iso(d), t=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${s===today()?"Bugun":s===add(today(),-1)?"Kecha":dm(s)}, ${t}`;
+}
+function askItem(q){
+  const r=byId(q.room), n=nights(q.in,q.out).length; if(!r) return "";
+  const head=`<li style="--mine:${r.color}" data-id="${q.id}"><span class="face">${face(r)}</span><div><strong><span>${r.name}</span><span>$${q.usd}</span></strong>${range(q.in,q.out)}, ${n}&nbsp;kecha, ${q.guests}&nbsp;kishi</div>`;
+  if(q.state!=="new") return head+`<p class="res ${q.state}">${q.state==="yes"?"Qabul qilindi, kunlar yopildi":"Rad etildi"}</p><button type="button" class="undo" data-to="new">Bekor qilish</button></li>`;
+  const full=taken(st,q.room,q.in,q.out);
+  return head+`<p class="when">${when(q)}</p>${full?`<p class="clash">Bu kunlarning hammasi yoki bir qismi allaqachon band.</p>`:""}<div class="do"><button type="button" class="btn lamp" data-to="yes"${full?" disabled":""}>Qabul qilish</button><button type="button" class="btn line" data-to="no">Rad etish</button></div></li>`;
+}
+function drawAsks(){
+  const open=st.asks.filter(q=>q.state==="new"), past=st.asks.filter(q=>q.state!=="new"), was=$("asks").querySelector("details")?.open;
+  document.querySelectorAll(".num").forEach(e=>e.textContent=open.length||"");
+  $("asks").innerHTML=(open.length?`<ul class="asks">${open.map(askItem).join("")}</ul>`:`<div class="none"><strong>Yangi soʻrov yoʻq</strong><p>Mehmon saytda kunlarni tanlab, WhatsApp tugmasini bossa, soʻrov shu yerda chiqadi.</p></div>`)
+    +(past.length?`<details class="past"${was?" open":""}><summary>Javob berilganlar: ${past.length} ta</summary><ul class="asks">${past.map(askItem).join("")}</ul></details>`:"");
+}
+$("asks").addEventListener("click",e=>{
+  const b=e.target.closest("[data-to]"); if(!b) return; const q=st.asks.find(x=>x.id===b.closest("li").dataset.id), to=b.dataset.to, r=byId(q.room).name;
+  act({op:"answer",id:q.id,to},to==="yes"?`${r}: ${range(q.in,q.out)} yopildi. Saytda ham band.`:to==="no"?"Rad etildi. Kunlar ochiq qoldi.":q.state==="yes"?`${r}: ${range(q.in,q.out)} yana ochildi.`:"Soʻrov yangilar qatoriga qaytdi.");
+});
+
+/* ---------- Band kunlar ---------- */
+function drawRooms(){
+  $("rooms").innerHTML=`<div class="opts${UY.rooms.length>4?" dense":""}">${UY.rooms.map(r=>`<label class="opt" style="--mine:${r.color};--on-mine:${r.on}"><input type="radio" name="room" value="${r.id}"${r===room?" checked":""}><span class="opt-pic">${face(r)}<i></i></span><b>${r.name}</b></label>`).join("")}</div>`;
+}
+function drawCal(refocus){
+  const s0=document.documentElement.style; s0.setProperty("--c",room.color); s0.setProperty("--on",room.on);
+  const first=shift(today(),0), next=shift(view,1), len=Math.round((Date.parse(next)-Date.parse(view))/864e5), lead=(new Date(view+"T12:00Z").getUTCDay()+6)%7;
+  if(spot<view||spot>=next) spot=view<today()?today():view;
+  refocus||=!!document.activeElement?.closest("#month");   // javob kelib qayta chizilganda ham fokus joyida qolsin
+  const cells=Array(lead).fill("<td></td>");
+  for(let i=0;i<len;i++){const s=add(view,i), on=!!st.busy[room.id]?.includes(s); cells.push(`<td><button type="button" class="day" data-d="${s}" tabindex="${s===spot?0:-1}" aria-pressed="${on}" aria-label="${dm(s)}, ${on?"band":"boʻsh"}"${s<today()?" disabled":""}>${i+1}</button></td>`)}
+  while(cells.length%7) cells.push("<td></td>");
+  const rows=[]; for(let i=0;i<cells.length;i+=7) rows.push("<tr>"+cells.slice(i,i+7).join("")+"</tr>");
+  $("month").innerHTML=`<table class="month"><caption>${up(M[+view.slice(5,7)-1])} ${view.slice(0,4)}</caption><thead><tr>${["Du","Se","Ch","Pa","Ju","Sh","Ya"].map(d=>`<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  $("prev").disabled=view<=first; $("prev").textContent=up(M[+shift(view,-1).slice(5,7)-1])+"ga qaytish"; $("next").textContent=up(M[+next.slice(5,7)-1])+"ga oʻtish";
+  if(refocus) document.querySelector(`.day[data-d="${spot}"]`)?.focus();
+}
+$("rooms").addEventListener("change",e=>{room=byId(e.target.value);drawCal()});
+$("month").addEventListener("click",e=>{const b=e.target.closest(".day"); if(!b) return; spot=b.dataset.d; const on=b.getAttribute("aria-pressed")!=="true"; act({op:"night",room:room.id,night:spot,on},`${room.name}: ${dm(spot)} ${on?"yopildi":"ochildi"}.`); drawCal(true)});
+$("month").addEventListener("keydown",e=>{
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key], b=e.target.closest(".day"); if(!step||!b) return;
+  e.preventDefault(); const s=add(b.dataset.d,step); if(s<today()) return; spot=s; if(s<view) view=shift(view,-1); else if(s>=shift(view,1)) view=shift(view,1); drawCal(true);
+});
+$("prev").addEventListener("click",()=>{view=shift(view,-1);drawCal()});
+$("next").addEventListener("click",()=>{view=shift(view,1);drawCal()});
+
+/* ---------- Narxlar ---------- */
+function drawPrices(){
+  if($("prices").dataset.dirty) return;   // egasi yozayotganda ustidan yozilmasin
+  $("prices").innerHTML=UY.rooms.map(r=>`<label><span>${r.name}<span>Saytda hozir $${price(r)}</span></span><span class="cash">$<input name="${r.id}" inputmode="numeric" autocomplete="off" maxlength="4" value="${price(r)}"></span></label>`).join("")+`<button class="btn lamp" disabled>Narxlarni saqlash</button>`;
+}
+const changed=()=>Object.fromEntries([...$("prices").querySelectorAll("input")].filter(i=>i.value.trim()!==String(price(byId(i.name)))).map(i=>[i.name,/^\d+$/.test(i.value.trim())?+i.value:NaN]));
+$("prices").addEventListener("input",e=>{if(e.target.hasAttribute("aria-invalid")){e.target.removeAttribute("aria-invalid"); const w=e.target.closest("label").querySelector("span span"); w.className=""; w.textContent=`Saytda hozir $${price(byId(e.target.name))}`} const any=Object.keys(changed()).length>0; any?$("prices").dataset.dirty=1:delete $("prices").dataset.dirty; $("prices").querySelector("button").disabled=!any});
+$("prices").addEventListener("submit",e=>{
+  e.preventDefault(); const usd=changed(), bad=Object.keys(usd).filter(k=>!(usd[k]>=1&&usd[k]<=2000)); if(!Object.keys(usd).length) return;
+  if(bad.length){ bad.forEach(k=>{const i=e.target.elements[k], w=i.closest("label").querySelector("span span"); i.setAttribute("aria-invalid",true); w.className="why"; w.textContent="1 dan 2000 gacha butun son yozing"}); return e.target.elements[bad[0]].focus() }
+  delete $("prices").dataset.dirty; act({op:"price",usd},"Narxlar saqlandi. Saytda ham yangilandi.");
+});
+
+/* ---------- Saqlash ---------- */
+const WHY={band:"Bu kunlar allaqachon band.",xato:"Bu kunni oʻzgartirib boʻlmaydi."};
+let key="", line=Promise.resolve(), left=0;
+try{ key=new URLSearchParams(location.hash.slice(1)).get("kalit")||localStorage.getItem("kalit:"+UY.panel)||""; if(key&&!DEMO) localStorage.setItem("kalit:"+UY.panel,key) }catch{}
+const call=async body=>{const r=await fetch(UY.panel+"/egasi",{method:body?"POST":"GET",headers:{authorization:"Bearer "+key},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(12000)}); if(!r.ok) throw Object.assign(Error((await r.json().catch(()=>({}))).why||"tarmoq"),{code:r.status}); return r.json()};
+function draw(){drawAsks();drawCal();drawPrices()}
+function act(op,done){
+  try{st=change(st,op,UY.rooms,today())}catch(e){draw();return say(WHY[e.message]||"Saqlanmadi.",true)}
+  if(DEMO){ try{demoSave(UY.name,st)}catch{st=demoState(UY.name,UY.rooms,today());draw();return say("Brauzer saqlashga ruxsat bermadi. Maxfiy oynada boʻlsangiz, oddiy oynada oching.",true)} draw(); return say(done) }
+  draw(); left++;
+  line=line.then(()=>call(op)).then(s=>{if(!--left){st=s;draw()} say(done)}).catch(async e=>{left--; say(WHY[e.message]||"Saqlanmadi. Internetni tekshirib, qayta bosing.",true); try{st=await call();draw()}catch{}});
+}
+async function load(quiet){
+  if(DEMO) st=demoState(UY.name,UY.rooms,today());
+  else if(!key) return gate("Panel shaxsiy havola bilan ochiladi","WhatsApp’da sizga yuborilgan havolani bosing. Topolmasangiz, saytni qilgan odamdan yangisini soʻrang.");
+  else try{const s=await call(); if(left) return; st=s}catch(e){ if(quiet) return; return e.code===401?gate("Bu havola endi ishlamaydi","Saytni qilgan odamdan yangi havola soʻrang."):gate("Panel ochilmadi","Internetni tekshirib, qayta urinib koʻring.",true) }
+  $("gate").hidden=true; $("app").hidden=$("tabs").hidden=false; draw();
+}
+function gate(h,p,again){ $("gate").innerHTML=`<h2>${h}</h2><p>${p}</p>${again?'<button type="button" class="btn lamp">Qayta urinish</button>':""}`; $("gate").querySelector("button")?.addEventListener("click",()=>{gate("Yuklanmoqda…","");load()}) }
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.box)); document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b)); $("say").textContent=""; scrollTo(0,0)});
+document.addEventListener("error",e=>{if(e.target.tagName==="IMG") e.target.remove()},true);
+addEventListener("storage",e=>{if(DEMO&&e.key===demoKey(UY.name)) load()});
+addEventListener("hashchange",()=>location.reload());   // ochiq turgan panelda yangi havola bosilsa
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden) load(true)});
+setInterval(()=>{if(!DEMO&&!document.hidden&&!$("app").hidden) load(true)},60000);
+$("demo").hidden=!DEMO; drawRooms(); load();
+</script>
+</body>
+</html>
