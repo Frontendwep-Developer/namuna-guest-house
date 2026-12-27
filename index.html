@@ -3,11 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Namuna Guest House, Bukhara (sample page)</title>
+<title data-t="title">Namuna Guest House, Bukhara (sample page)</title>
 <meta name="description" content="Sample page for a family guest house in Bukhara. The house, prices and address are invented.">
 <!-- Namuna qidiruvga chiqmasin. Haqiqiy sahifada shu qatorni olib tashlash kerak. -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f2a57">
+<script>
+/* Til: avval havoladagi ?lang=uz, keyin mehmonning oldingi tanlovi, keyin telefon tili. Topilmasa, inglizcha */
+document.documentElement.lang=(()=>{
+  const near={uz:"uz",ru:"ru",en:"en",be:"ru",kk:"ru",ky:"ru",tg:"ru"}; let saved="";
+  try{saved=localStorage.getItem("lang")}catch{}
+  return [new URLSearchParams(location.search).get("lang"),saved,...(navigator.languages||[])].map(x=>near[(x||"").slice(0,2).toLowerCase()]).find(Boolean)||"en";
+})();
+setTimeout(()=>document.documentElement.classList.add("said"),4000);   // skript to'xtab qolsa ham matn ko'rinsin
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Shrift orqada yuklanadi: sekin internetda ham matn darrov ko'rinadi -->
@@ -42,6 +51,8 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1.5rem;-webkit-text-size-adjust:100%}
+/* Boshqa tilda ochilsa, inglizcha matn bir lahza ham ko'rinmasin */
+html:not([lang=en]):not(.said) [data-t]{visibility:hidden}
 body{margin:0;font:400 1.125rem/1.5 var(--body);color:var(--ink);background:var(--paper);font-variant-numeric:lining-nums;overflow-x:clip}
 h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance}
 h1{font-size:clamp(3.1rem,6.4vw,5.6rem);font-weight:800;line-height:.94;letter-spacing:-.015em}
@@ -77,12 +88,16 @@ body.notes .note{display:block}
 
 /* Bosh qism: kechki hovli */
 .hero{background:linear-gradient(var(--night),var(--lapis) 78%);color:#fff;overflow:clip}
-.hero .wrap{display:grid;padding:2.25rem 0 2.75rem}
+.langs{width:min(1240px,100% - 2rem);margin-inline:auto;padding-top:.5rem;display:flex;gap:1.35rem}
+.langs button{border:0;background:none;color:inherit;min-height:2.75rem;padding:0;font-size:1.05rem;text-underline-offset:6px}
+.langs button:hover{text-decoration:underline}
+.langs button[aria-pressed=true]{font-weight:700;text-decoration:underline 3px var(--lamp)}
+.hero .wrap{display:grid;padding:1.1rem 0 2.75rem}
 .lead{font-size:1.35rem;line-height:1.38;margin-top:1.1rem;max-width:30ch}
 .house{margin:1.25rem -1rem 0;position:relative}
 .stage{position:relative}
 .stage svg{display:block;width:100%;height:auto;overflow:visible}
-.house figcaption{text-align:center;padding:.5rem 1rem 0;opacity:.9}
+.house figcaption{text-align:center;text-wrap:balance;padding:.5rem 1rem 0;opacity:.9}
 .room{cursor:pointer}
 .lid,.shell{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .room.open{cursor:default}
@@ -163,6 +178,7 @@ body.notes .note{display:block}
 .sum{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:1.5rem;font-size:1.15rem;min-height:3rem}
 .sum b{font:800 2.4rem/1 var(--head)}
 .msg{background:var(--bubble);border-radius:16px 16px 4px 16px;padding:1.1rem 1.25rem;margin:.5rem 0 1.1rem;white-space:pre-line;min-height:6rem}
+.msg span{color:var(--soft)}
 .acts{display:grid;gap:.7rem}
 .after{margin-top:.8rem;color:var(--soft);min-height:3em}
 .after.ok{color:var(--leaf);font-weight:700}
@@ -206,6 +222,7 @@ footer p{margin-top:.4rem}
   .tag span{display:none}
 }
 @media (min-width:640px){
+  .langs{justify-content:flex-end}
   .house{margin-inline:0}
   .hero .wrap{grid-template-columns:1fr 1fr;column-gap:2.5rem}
   .house{grid-column:1/-1;grid-row:2}
@@ -230,7 +247,7 @@ footer p{margin-top:.4rem}
 @media (min-width:1000px){
   .bar{display:none}
   footer{padding-bottom:3rem}
-  .hero .wrap{grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:1.5rem;padding:3.5rem 0 3rem;align-items:start}
+  .hero .wrap{grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:1.5rem;padding:1.75rem 0 3rem;align-items:start}
   .house{grid-column:2;grid-row:1/3;margin:0 -3rem 0 0}
   .picked{grid-column:1;grid-row:2;margin-top:2.5rem;align-self:start}
   .book{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:4.5rem}
@@ -249,41 +266,47 @@ footer p{margin-top:.4rem}
   <button type="button" id="notesBtn" aria-pressed="false">Izohlarni koʻrsatish</button>
 </div></div>
 
-<header class="hero"><div class="wrap">
+<header class="hero">
+<div class="langs" id="langs" role="group">
+  <button type="button" lang="uz" data-l="uz">Oʻzbekcha</button>
+  <button type="button" lang="ru" data-l="ru">Русский</button>
+  <button type="button" lang="en" data-l="en">English</button>
+</div>
+<div class="wrap">
   <div class="intro">
     <h1>Namuna Guest House</h1>
-    <p class="lead">A family house around a courtyard in old Bukhara, four minutes’ walk from <span class="nb">Lyabi-Hauz</span>.</p>
-    <div class="note" lang="uz"><b>Egasi uchun</b>Mehmon birinchi boʻlib uyingiz nomini, shaharni va markazgacha qancha yurishni koʻradi.</div>
+    <p class="lead" data-t="lead">A family house around a courtyard in old Bukhara, four minutes’ walk from <span class="nb">Lyabi-Hauz</span>.</p>
+    <div class="note" lang="uz"><b>Egasi uchun</b>Mehmon birinchi boʻlib uyingiz nomini, shaharni va markazgacha qancha yurishni koʻradi. Sahifa telefonining tilida ochiladi: oʻzbekcha, ruscha yoki inglizcha.</div>
   </div>
 
   <figure class="house">
-    <div class="floors" id="floors" role="group" aria-label="Floor" hidden></div>
+    <div class="floors" id="floors" role="group" hidden></div>
     <div class="stage" id="stage"></div>
-    <figcaption>Tap a room to look inside. Our family lives in the low wing by the street door.</figcaption>
+    <figcaption data-t="caption">Tap a room to look inside. Our family lives in the low wing by the street door.</figcaption>
     <div class="note" lang="uz"><b>Egasi uchun</b>Bu sizning hovlingiz boʻladi: xonalar, daraxt va hovuz oʻz joyida chiziladi. Mehmon xonani bosadi, ichi, narxi va joyi darrov koʻrinadi.</div>
   </figure>
 
   <div class="picked" aria-live="polite">
     <h2 id="pName"></h2>
     <p id="pDesc"></p>
-    <p class="cost"><b id="pUsd"></b> a night with breakfast, <span id="pUzs" class="nb"></span></p>
-    <a class="btn lamp" href="#dates">Choose your dates</a>
+    <p class="cost"><b id="pUsd"></b> <span data-t="night">a night with breakfast,</span> <span id="pUzs" class="nb"></span></p>
+    <a class="btn lamp" href="#dates" data-t="pick">Choose your dates</a>
   </div>
 </div></header>
 
 <main>
 <section id="rooms"><div class="wrap">
-  <h2>Four rooms, all facing the courtyard</h2>
-  <p class="intro-p">Each suzani shows its room. A large flower is a double bed, a small one is a single, and a wider cloth is a bigger room.</p>
+  <h2 data-t="roomsTitle">Four rooms, all facing the courtyard</h2>
+  <p class="intro-p" data-t="roomsIntro">Each suzani shows its room. A large flower is a double bed, a small one is a single, and a wider cloth is a bigger room.</p>
   <div id="rails"></div>
-  <p class="incl">Every room has its own bathroom with hot water, heating in winter, air conditioning in summer and Wi-Fi. Breakfast starts at 7:30, or earlier if you have a train.</p>
+  <p class="incl" data-t="incl">Every room has its own bathroom with hot water, heating in winter, air conditioning in summer and Wi-Fi. Breakfast starts at 7:30, or earlier if you have a train.</p>
   <div class="note" lang="uz"><b>Egasi uchun</b>Haqiqiy sahifada har bir soʻzana yonida xonangizning suratlari ham boʻladi. Telefonda, kunduzi olingan 3 ta surat yetadi.</div>
 </div></section>
 
 <section id="dates"><div class="wrap">
-  <h2>Ask if your dates are free</h2>
-  <p class="intro-p">Pick your days and we answer on WhatsApp, usually the same day. You pay when you arrive.</p>
-  <div class="note" lang="uz"><b>Egasi uchun</b>Mehmon kunlarni tanlaydi, inglizcha xabar oʻzi yoziladi va toʻgʻridan toʻgʻri sizning WhatsApp raqamingizga keladi. Vositachi va komissiya yoʻq. Namunada raqam qoʻyilmagan, shuning uchun WhatsApp kimga yuborishni soʻraydi.</div>
+  <h2 data-t="datesTitle">Ask if your dates are free</h2>
+  <p class="intro-p" data-t="datesIntro">Pick your days and we answer on WhatsApp, usually the same day. You pay when you arrive.</p>
+  <div class="note" lang="uz"><b>Egasi uchun</b>Mehmon kunlarni tanlaydi, xabar oʻzi yoziladi va toʻgʻridan toʻgʻri sizning WhatsApp raqamingizga keladi. Ruscha yoki inglizcha yozilsa, tagida oʻzbekchasi ham turadi. Vositachi va komissiya yoʻq. Namunada raqam qoʻyilmagan, shuning uchun WhatsApp kimga yuborishni soʻraydi.</div>
   <div class="book">
     <div>
       <p class="hint" id="hint" aria-live="polite"></p>
@@ -292,15 +315,15 @@ footer p{margin-top:.4rem}
     </div>
     <div>
       <div class="fields">
-        <label>Room<select id="fRoom"></select></label>
-        <label>Guests<select id="fGuests"></select></label>
+        <label><span data-t="fRoom">Room</span><select id="fRoom"></select></label>
+        <label><span data-t="fGuests">Guests</span><select id="fGuests"></select></label>
       </div>
       <div class="sum"><span id="sumText"></span><b id="sumUsd"></b></div>
-      <strong>Your message</strong>
+      <strong data-t="yourMsg">Your message, with a copy in Uzbek for the host</strong>
       <div class="msg" id="msg"></div>
       <div class="acts">
-        <a class="btn wa" id="waMain" target="_blank" rel="noopener">Send on WhatsApp</a>
-        <button class="btn line" type="button" id="copy">Copy the message</button>
+        <a class="btn wa" id="waMain" target="_blank" rel="noopener" data-t="send">Send on WhatsApp</a>
+        <button class="btn line" type="button" id="copy" data-t="copy">Copy the message</button>
       </div>
       <p class="after" id="after" role="status"></p>
     </div>
@@ -308,18 +331,18 @@ footer p{margin-top:.4rem}
 </div></section>
 
 <section id="way"><div class="wrap">
-  <h2>Finding the house</h2>
-  <p class="intro-p">The old town is best on foot. These are the minutes from our door.</p>
+  <h2 data-t="wayTitle">Finding the house</h2>
+  <p class="intro-p" data-t="wayIntro">The old town is best on foot. These are the minutes from our door.</p>
   <ol class="walk" id="walk"></ol>
-  <p class="car">By car, Bukhara airport is about 15 minutes away and the railway station in Kagan about 25. Cars cannot enter the last lane, so ask the driver to stop at the corner and we will meet you there.</p>
+  <p class="car" data-t="car">By car, Bukhara airport is about 15 minutes away and the railway station in Kagan about 25. Cars cannot enter the last lane, so ask the driver to stop at the corner and we will meet you there.</p>
   <div class="taxi">
     <div>
-      <h3>Show this to your driver</h3>
+      <h3 data-t="taxi">Show this to your driver</h3>
       <p class="addr" lang="uz"><span class="nb">Buxoro shahri,</span> <span class="nb">Namuna koʻchasi,</span> <span class="nb">12-uy</span></p>
     </div>
     <div class="btns">
-      <button class="btn lamp" type="button" id="bigBtn">Show it full screen</button>
-      <a class="btn line" href="https://www.google.com/maps/search/?api=1&query=Lyabi-Hauz%20Bukhara" target="_blank" rel="noopener">Open the map</a>
+      <button class="btn lamp" type="button" id="bigBtn" data-t="full">Show it full screen</button>
+      <a class="btn line" href="https://www.google.com/maps/search/?api=1&query=Lyabi-Hauz%20Bukhara" target="_blank" rel="noopener" data-t="map">Open the map</a>
     </div>
   </div>
   <div class="note" lang="uz"><b>Egasi uchun</b>Mehmon oʻzbekcha manzilni katta harfda taksichiga koʻrsatadi. Xarita tugmasi haqiqiy sahifada aynan sizning uyingizni ochadi, namunada Labi Hovuzni ochadi.</div>
@@ -327,22 +350,22 @@ footer p{margin-top:.4rem}
 
 <section id="questions"><div class="wrap qa">
   <div>
-    <h2>Questions guests ask us</h2>
+    <h2 data-t="qaTitle">Questions guests ask us</h2>
     <div class="note" lang="uz"><b>Egasi uchun</b>Bu yerga mehmonlar sizdan eng koʻp soʻraydigan savollar va sizning javoblaringiz yoziladi. Google yoki Booking'dagi haqiqiy bahongiz ham shu yerga qoʻshiladi.</div>
   </div>
   <div>
-    <details open><summary>Do you register foreign guests?</summary><p>Yes. We do it online when you check in. Please have your passport with you.</p></details>
-    <details><summary>Can I pay by card?</summary><p>You can pay in cash, in soʻm, or by card when you arrive. We do not ask for money in advance.</p></details>
-    <details><summary>My train arrives early. Can I leave my bags?</summary><p>Yes, at any hour if you tell us the train number the day before. The room is ready from 14:00.</p></details>
-    <details><summary>Can you collect us from the station?</summary><p>Yes. Write the arrival time in your WhatsApp message and we will tell you the price.</p></details>
+    <details open><summary data-t="q1">Do you register foreign guests?</summary><p data-t="a1">Yes. We do it online when you check in. Please have your passport with you.</p></details>
+    <details><summary data-t="q2">Can I pay by card?</summary><p data-t="a2">You can pay in cash, in soʻm, or by card when you arrive. We do not ask for money in advance.</p></details>
+    <details><summary data-t="q3">My train arrives early. Can I leave my bags?</summary><p data-t="a3">Yes, at any hour if you tell us the train number the day before. The room is ready from 14:00.</p></details>
+    <details><summary data-t="q4">Can you collect us from the station?</summary><p data-t="a4">Yes. Write the arrival time in your WhatsApp message and we will tell you the price.</p></details>
   </div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
   <h3>Namuna Guest House</h3>
-  <p>Namuna koʻchasi 12, Bukhara, Uzbekistan</p>
-  <p>This is a sample page. The guest house does not exist.</p>
+  <p data-t="where">Namuna koʻchasi 12, Bukhara, Uzbekistan</p>
+  <p data-t="sample">This is a sample page. The guest house does not exist.</p>
 </div></footer>
 
 <div class="bar" id="bar"><div class="wrap">
@@ -350,11 +373,11 @@ footer p{margin-top:.4rem}
   <a class="btn lamp" id="bBtn" href="#dates">Choose dates</a>
 </div></div>
 
-<dialog id="big" aria-label="Address for the driver"><div>
+<dialog id="big"><div>
   <p lang="uz">Iltimos, meni shu manzilga olib boring:</p>
   <p class="big" lang="uz"><span class="nb">Buxoro shahri,</span> <span class="nb">Namuna koʻchasi,</span> <span class="nb">12-uy</span></p>
   <p class="big" lang="uz-Cyrl"><span class="nb">Бухоро шаҳри,</span> <span class="nb">Намуна кўчаси,</span> <span class="nb">12-уй</span></p>
-  <button class="btn line" type="button" id="closeBig">Close</button>
+  <button class="btn line" type="button" id="closeBig" data-t="close">Close</button>
 </div></dialog>
 
 <script>
@@ -365,7 +388,8 @@ footer p{margin-top:.4rem}
    Xona:  floor  1 yoki 2 (yozilmasa 1).  box  rejadagi o'rni [x0, y0, x1, y1].
           beds   "d" ikki kishilik, "s" bir kishilik. Karavot, gilam, so'zana va gullar shundan chiziladi.
           fruit  so'zana mevasi: behi, anor, tut, orik, uzum, gilos, olma, bodom (yozilmasa id olinadi).
-          view   matndagi oxirgi so'zlar.  tag  ochilganda nomi turadigan joy [x, y, balandlik], shart emas.
+          name   yozilmasa mevaning nomi. Raqam ham bo'ladi ("3" → 3-xona, Номер 3, Room 3) yoki [o'zbekcha, ruscha, inglizcha].
+          type   single, double, twin, triple yoki family.  view  "yard", "gallery" yoki uch tilda matn.  tag  ochilganda nomi turadigan joy [x, y, balandlik], shart emas.
    Reja:  size [eni, bo'yi], yard hovli, blocks mehmon xonasi bo'lmagan qismlar
           (h balandligi, door eshik, facade eshik va derazalar, gate darvoza ["y" yoki "x", o'rni], life tomdagi buyumlar, floor),
           stairs {at:[x, y], dir:"y" yoki "x"} yuqoridagi maydoncha burchagi va tushish tomoni,
@@ -375,10 +399,10 @@ const HOUSE = {
   whatsapp: "",            // masalan 998901234567; namunada bo'sh
   uzsPerUsd: 12186,        // kurs, 2026-yil dekabr
   rooms: [
-    {id:"behi", name:"Quince",      type:"Double room", text:"One double bed",                sleeps:2, usd:32, m2:17, color:"#d9b310", on:"#1b2440", beds:["d"],         box:[0,100,100,270], tag:[0,185,96]},
-    {id:"anor", name:"Pomegranate", type:"Family room", text:"One double and two single beds", sleeps:4, usd:48, m2:26, color:"#b5203a", on:"#ffffff", beds:["d","s","s"], box:[0,0,230,100], tag:[220,0,92]},
-    {id:"tut",  name:"Mulberry",    type:"Twin room",   text:"Two single beds",               sleeps:2, usd:34, m2:18, color:"#5a3a94", on:"#ffffff", beds:["s","s"],     box:[230,0,440,100], tag:[362,0,114]},
-    {id:"orik", name:"Apricot",     type:"Single room", text:"One single bed",                sleeps:1, usd:22, m2:11, color:"#ec7f35", on:"#1b2440", beds:["s"],         box:[340,100,440,215], tag:[464,175,-14]}
+    {id:"behi", type:"double", sleeps:2, usd:32, m2:17, color:"#d9b310", on:"#1b2440", beds:["d"],         box:[0,100,100,270], tag:[0,185,96]},
+    {id:"anor", type:"family", sleeps:4, usd:48, m2:26, color:"#b5203a", on:"#ffffff", beds:["d","s","s"], box:[0,0,230,100], tag:[220,0,92]},
+    {id:"tut",  type:"twin",   sleeps:2, usd:34, m2:18, color:"#5a3a94", on:"#ffffff", beds:["s","s"],     box:[230,0,440,100], tag:[362,0,114]},
+    {id:"orik", type:"single", sleeps:1, usd:22, m2:11, color:"#ec7f35", on:"#1b2440", beds:["s"],         box:[340,100,440,215], tag:[464,175,-14]}
   ],
   plan: {
     size:[440,440], yard:[100,100,340,340],
@@ -389,15 +413,114 @@ const HOUSE = {
     hauz:[132,112,78,54], tapchan:[124,208,58,62], ayvan:[340,215,440,340], trees:[[292,284,"anor"]], lights:[[100,100],[345,225]]
   },
   walk: [
-    {min:0,  name:"Our door",       art:"door"},
-    {min:4,  name:"Lyabi-Hauz",     art:"hauz"},
-    {min:12, name:"Kalyan Minaret", art:"minaret"},
-    {min:18, name:"Ark fortress",   art:"ark"}
+    {min:0,  name:["Eshigimiz","Наша дверь","Our door"], art:"door"},
+    {min:4,  name:["Labi Hovuz","Ляби-хауз","Lyabi-Hauz"], art:"hauz"},
+    {min:12, name:["Minorai Kalon","Минарет Калян","Kalyan Minaret"], art:"minaret"},
+    {min:18, name:["Ark qalʼasi","Крепость Арк","Ark fortress"], art:"ark"}
   ]
+};
+
+/* Shu uyning o'z matnlari: [o'zbekcha, ruscha]. Inglizchasi yuqorida, HTML ichida, data-t belgisi yonida turadi.
+   Yangi uyda hammasi yangidan yoziladi (uylar/<nom>/uy.mjs dagi texts) */
+const OWN = {
+  title:["Namuna Guest House, Buxoro (namuna sahifa)","Namuna Guest House, Бухара (образец страницы)"],
+  lead:["Eski Buxorodagi hovlili oilaviy uy. <span class=\"nb\">Labi Hovuzgacha</span> toʻrt daqiqa piyoda.","Семейный дом с внутренним двором в старой Бухаре, в четырёх минутах пешком от <span class=\"nb\">Ляби-хауза</span>."],
+  caption:["Xonani bossangiz, ichi koʻrinadi. Koʻcha eshigi yonidagi past qanotda oʻzimiz yashaymiz.","Нажмите на номер, чтобы заглянуть внутрь. Наша семья живёт в низком крыле у входа с улицы."],
+  roomsTitle:["Toʻrtta xona, hammasi hovliga qaragan","Четыре номера, все окнами во двор"],
+  incl:["Har bir xonada issiq suvli alohida hammom, qishda isitish, yozda konditsioner va Wi-Fi bor. Nonushta 7:30 da, poyezdingiz erta boʻlsa, oldinroq tayyorlaymiz.","В каждом номере своя ванная с горячей водой, отопление зимой, кондиционер летом и Wi-Fi. Завтрак с 7:30, а если у вас ранний поезд, накроем раньше."],
+  car:["Mashinada Buxoro aeroportidan taxminan 15 daqiqa, Kogondagi temiryoʻl vokzalidan taxminan 25 daqiqa. Oxirgi tor koʻchaga mashina kirmaydi: haydovchi burchakda toʻxtasin, sizni oʻsha yerda kutib olamiz.","На машине от аэропорта Бухары около 15 минут, от вокзала в Кагане около 25. В последний переулок машины не заезжают: попросите водителя остановиться на углу, мы вас там встретим."],
+  q1:["Chet ellik mehmonlarni roʻyxatga olasizmi?","Вы регистрируете иностранных гостей?"],
+  a1:["Ha. Kelganingizda onlayn roʻyxatga olamiz. Pasportingiz yoningizda boʻlsin.","Да, онлайн при заселении. Возьмите с собой паспорт."],
+  q2:["Karta bilan toʻlasa boʻladimi?","Можно ли платить картой?"],
+  a2:["Ha. Kelganingizda soʻmda naqd yoki karta bilan toʻlaysiz. Oldindan pul soʻramaymiz.","Да. Платите при заселении: наличными в сумах или картой. Предоплату мы не берём."],
+  q3:["Poyezdim erta keladi. Yukimni qoldirsam boʻladimi?","Мой поезд приходит рано. Можно оставить вещи?"],
+  a3:["Ha, istalgan vaqtda. Faqat bir kun oldin poyezd raqamini yozing. Xona soat 14:00 dan tayyor boʻladi.","Да, в любое время, если накануне сообщите номер поезда. Заселение с 14:00."],
+  q4:["Vokzaldan kutib olasizmi?","Можете встретить нас на вокзале?"],
+  a4:["Ha. Kelish vaqtini WhatsApp xabarida yozing, narxini aytamiz.","Да. Напишите время прибытия в сообщении WhatsApp, и мы назовём цену."],
+  where:["Buxoro shahri, Namuna koʻchasi, 12-uy","Узбекистан, Бухара, улица Намуна, 12"],
+  sample:["Bu namuna sahifa. Bunday mehmon uyi yoʻq.","Это образец страницы. Такого гостевого дома не существует."]
 };
 
 const $ = id => document.getElementById(id);
 const byId = id => HOUSE.rooms.find(r=>r.id===id);
+
+/* ===== Hamma uyda bir xil matnlar ===== */
+const TEXT = {
+  night:["bir kechaga, nonushta bilan,","за ночь с завтраком,"],
+  pick:["Kunlarni tanlash","Выбрать даты"],
+  roomsIntro:["Har bir soʻzana oʻz xonasini koʻrsatadi. Katta gul ikki kishilik karavot, kichigi bir kishilik karavot. Soʻzana qancha keng boʻlsa, xona shuncha katta.","Каждое сюзане рассказывает о своём номере. Большой цветок означает двуспальную кровать, маленький односпальную, а чем шире ткань, тем просторнее номер."],
+  datesTitle:["Kunlaringiz boʻshmi, soʻrang","Спросите, свободны ли ваши даты"],
+  datesIntro:["Kunlarni tanlang, WhatsApp’da javob beramiz, odatda shu kunning oʻzida. Pulni kelganda toʻlaysiz.","Выберите дни, и мы ответим в WhatsApp, обычно в тот же день. Оплата при заселении."],
+  fRoom:["Xona","Номер"], fGuests:["Mehmonlar","Гости"],
+  yourMsg:["Xabaringiz","Ваше сообщение с переводом на узбекский для хозяев"],
+  send:["WhatsApp’da yuborish","Отправить в WhatsApp"], copy:["Xabarni nusxalash","Скопировать текст"],
+  wayTitle:["Uyga qanday boriladi","Как нас найти"],
+  wayIntro:["Eski shaharni piyoda aylangan maʼqul. Eshigimizdan necha daqiqa yurish kerakligi shu yerda.","По старому городу лучше ходить пешком. Вот сколько минут идти от нашей двери."],
+  taxi:["Haydovchiga shuni koʻrsating","Покажите это водителю"], full:["Butun ekranda koʻrsatish","Показать на весь экран"], map:["Xaritani ochish","Открыть карту"],
+  qaTitle:["Mehmonlar koʻp soʻraydigan savollar","Что спрашивают гости"], close:["Yopish","Закрыть"]
+};
+/* Mevalar: xonaning o'z nomi bo'lmasa, shular ishlatiladi. Tartib hamma joyda bir xil: o'zbekcha, ruscha, inglizcha */
+const FRUITS = {behi:["Behi","Айва","Quince"],anor:["Anor","Гранат","Pomegranate"],tut:["Tut","Тутовник","Mulberry"],orik:["Oʻrik","Абрикос","Apricot"],uzum:["Uzum","Виноград","Grape"],gilos:["Gilos","Черешня","Cherry"],olma:["Olma","Яблоко","Apple"],bodom:["Bodom","Миндаль","Almond"]};
+const TYPE = {single:["Bir kishilik xona","Одноместный номер","Single room"],double:["Ikki kishilik xona","Двухместный номер","Double room"],twin:["Ikki kishilik xona","Двухместный номер","Twin room"],triple:["Uch kishilik xona","Трёхместный номер","Triple room"],family:["Oilaviy xona","Семейный номер","Family room"]};
+const VIEW = {yard:["derazasi hovliga qaragan","окно во двор","window to the courtyard"],gallery:["eshigi ayvonga ochiladi","дверь на галерею","door to the gallery"]};
+const NB="\u00a0", num=x=>/^\d+$/.test(x), up=s=>s[0].toUpperCase()+s.slice(1), money=(n,gap)=>String(n).replace(/\B(?=(\d{3})+$)/g,gap);
+const wd=d=>(d.getDay()+6)%7;                                             // dushanba 0
+const ru=(n,one,few,many)=>n+" "+(n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many);
+/* Karavotlar soni va turi xona ma'lumotidan so'z bilan yoziladi */
+const beds=(r,word)=>{const c=["d","s"].map(k=>[k,r.beds.filter(b=>b===k).length]).filter(x=>x[1]); return up(word(c,c.at(-1)[1]))};
+const SAY = {
+  uz:(()=>{
+    const m=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentyabr","oktyabr","noyabr","dekabr"], w=["dushanba","seshanba","chorshanba","payshanba","juma","shanba","yakshanba"], n=["","bitta","ikkita","uchta","toʻrtta","beshta","oltita"];
+    const dm=d=>d.getDate()+"-"+m[d.getMonth()], dmy=d=>d.getFullYear()+"-yil "+dm(d), room=x=>num(x)?x+"-xona":x+" xonasi";
+    return {i:0, sq:"m²", week:["Du","Se","Ch","Pa","Ju","Sh","Ya"], room, dm, date:d=>dmy(d)+", "+w[wd(d)], month:d=>up(m[d.getMonth()])+" "+d.getFullYear(),
+      back:d=>up(m[d.getMonth()])+"ga qaytish", next:d=>up(m[d.getMonth()])+"ga oʻtish",
+      beds:r=>beds(r,c=>c.map(([k,q])=>n[q]+(k==="d"?" ikki":" bir")+" kishilik").join(" va ")+" karavot"),
+      floor:{1:"1-qavat",2:"2-qavat"}, rooms:q=>q+" ta xona", night:u=>"kechasi $"+u, uzs:s=>"taxminan "+money(s,NB)+NB+"soʻm", walk:q=>q?q+" daqiqa":"Yoʻl shu yerdan",
+      hint:[()=>"Keladigan kuningizni bosing.",()=>"Endi ketadigan kuningizni bosing.",(a,b)=>`${dm(a)}dan ${dm(b)}gacha. Qayta tanlash uchun boshqa kunni bosing.`],
+      total:(q,u)=>`${q} kecha, kechasi $${u} dan`, noTotal:u=>`Kechasi $${u}. Jami narxni koʻrish uchun ikkala kunni tanlang.`,
+      hello:"Assalomu alaykum! ",
+      ask:o=>o.nights?`${o.house}, ${room(o.name)} boʻshmi?\nKelish: ${o.a}\nKetish: ${o.b}\n${o.nights} kecha, ${o.guests} kishi\nSahifadagi narx: $${o.sum}`:o.from?`${o.house}, ${room(o.name)}da ${dmy(o.from)}dan turmoqchiman. Boʻshmi?`:`${o.house}, ${room(o.name)}da turmoqchiman. Qaysi kunlar boʻsh?`,
+      wait:"Biz javob bermagunimizcha xona band qilinmaydi.", opened:"WhatsApp yangi oynada ochiladi. Ochilmasa, xabarni nusxalab oling.", copied:"Xabar nusxalandi. Uni biz bilan istalgan suhbatga qoʻying.", noCopy:"Brauzer nusxalashga ruxsat bermadi. Xabar belgilab qoʻyildi, uni qoʻlda nusxalang.",
+      arrive:"kelish", leave:"ketish", pick:"Kunlarni tanlash", floors:"Qavat", langs:"Til", driver:"Haydovchi uchun manzil"};
+  })(),
+  ru:(()=>{
+    const m=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"], g=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"], w=["пн","вт","ср","чт","пт","сб","вс"], n=["","одна","две","три","четыре","пять","шесть"];
+    const dm=d=>d.getDate()+" "+g[d.getMonth()], dmy=d=>dm(d)+" "+d.getFullYear(), room=x=>num(x)?"номер "+x:"номер «"+x+"»";
+    return {i:1, sq:"м²", week:w.map(up), room:x=>up(room(x)), dm, date:d=>w[wd(d)]+", "+dmy(d), month:d=>up(m[d.getMonth()])+" "+d.getFullYear(),
+      back:d=>"Показать "+m[d.getMonth()], next:d=>"Показать "+m[d.getMonth()],
+      beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" двуспальн":" односпальн")+(q===1?"ая":q<5?"ые":"ых")).join(" и ")+(z===1?" кровать":z<5?" кровати":" кроватей")),
+      floor:{1:"Первый этаж",2:"Второй этаж"}, rooms:q=>ru(q,"номер","номера","номеров"), night:u=>"$"+u+" за ночь", uzs:s=>"около "+money(s,NB)+NB+"сумов", walk:q=>q?ru(q,"минута","минуты","минут"):"Начало пути",
+      hint:[()=>"Нажмите на день заезда.",()=>"Теперь нажмите на день выезда.",(a,b)=>`С ${dm(a)} по ${dm(b)}. Чтобы выбрать заново, нажмите на другой день.`],
+      total:(q,u)=>ru(q,"ночь","ночи","ночей")+" по $"+u, noTotal:u=>`$${u} за ночь. Выберите оба дня, чтобы увидеть сумму.`,
+      hello:"Здравствуйте! ",
+      ask:o=>o.nights?`Свободен ли ${room(o.name)} в ${o.house}?\nЗаезд: ${o.a}\nВыезд: ${o.b}\n${ru(o.nights,"ночь","ночи","ночей")}, ${ru(o.guests,"гость","гостя","гостей")}\nЦена на вашей странице: $${o.sum}`:o.from?`Хочу остановиться в ${o.house}, ${room(o.name)}, с ${dmy(o.from)}. Он свободен?`:`Хочу остановиться в ${o.house}, ${room(o.name)}. Какие даты свободны?`,
+      wait:"Бронь действует только после нашего ответа.", opened:"WhatsApp откроется в новой вкладке. Если не открылся, скопируйте текст.", copied:"Сообщение скопировано. Вставьте его в любой чат с нами.", noCopy:"Браузер не дал скопировать. Сообщение выделено, скопируйте его вручную.",
+      arrive:"заезд", leave:"выезд", pick:"Выбрать даты", floors:"Этаж", langs:"Язык", driver:"Адрес для водителя"};
+  })(),
+  en:(()=>{
+    const m=["January","February","March","April","May","June","July","August","September","October","November","December"], w=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], n=["","one","two","three","four","five","six"];
+    const dm=d=>d.getDate()+" "+m[d.getMonth()], dmy=d=>dm(d)+" "+d.getFullYear(), the=x=>num(x)?"Room "+x:"the "+x+" room", some=(q,x)=>q+" "+x+(q===1?"":"s");
+    return {i:2, sq:"m²", week:w, room:x=>num(x)?"Room "+x:x+" room", dm, date:d=>w[wd(d)]+", "+dmy(d), month:d=>m[d.getMonth()]+" "+d.getFullYear(),
+      back:d=>"Back to "+m[d.getMonth()], next:d=>"Go to "+m[d.getMonth()],
+      beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" double":" single")).join(" and ")+(z===1?" bed":" beds")),
+      floor:{1:"Ground floor",2:"Upstairs"}, rooms:q=>some(q,"room"), night:u=>"$"+u+" a night", uzs:s=>"about "+money(s,",")+NB+"soʻm", walk:q=>q?some(q,"minute"):"You start here",
+      hint:[()=>"Tap the day you arrive.",()=>"Now tap the day you leave.",(a,b)=>`${dm(a)} to ${dm(b)}. Tap a new day to start again.`],
+      total:(q,u)=>some(q,"night")+" at $"+u, noTotal:u=>`$${u} a night. Pick both days to see the total.`,
+      hello:"Hello! ",
+      ask:o=>o.nights?`Is ${the(o.name)} at ${o.house} free?\nArrival: ${o.a}\nDeparture: ${o.b}\n${some(o.nights,"night")}, ${some(o.guests,"guest")}\nPrice on your page: $${o.sum}`:o.from?`I would like to stay at ${o.house}, in ${the(o.name)}, from ${dmy(o.from)}. Is it free?`:`I would like to stay at ${o.house}, in ${the(o.name)}. Which dates are free?`,
+      wait:"Nothing is booked until we reply.", opened:"WhatsApp opens in a new tab. If it does not, copy the message instead.", copied:"Message copied. Paste it into any chat with us.", noCopy:"Your browser blocked copying. The message is selected, so copy it by hand.",
+      arrive:"arrival", leave:"departure", pick:"Choose dates", floors:"Floor", langs:"Language", driver:"Address for the driver"};
+  })()
+};
+let T=SAY[document.documentElement.lang]||SAY.en;
+const pick=(v,S=T)=>Array.isArray(v)?v[S.i]:v, nm=(r,S=T)=>pick(r.name??FRUITS[r.fruit||r.id],S), kind=r=>pick(TYPE[r.type]);
+/* HTML ichidagi matnlar: inglizchasi sahifadan olib qo'yiladi, qolgani OWN va TEXT dan */
+const EN={}; document.querySelectorAll("[data-t]").forEach(e=>EN[e.dataset.t]=e.innerHTML);
+function sayPage(){
+  document.querySelectorAll("[data-t]").forEach(e=>{const k=e.dataset.t, s=T.i===2?EN[k]:(OWN[k]||TEXT[k])[T.i]; if(e.innerHTML!==s) e.innerHTML=s});
+  document.documentElement.classList.add("said");
+}
+sayPage();
 
 /* ---------- Umumiy chizish yordamchilari ---------- */
 const mix = (hex,to,t) => { const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), a=p(hex), b=p(to); return "#"+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,"0")).join(""); };
@@ -628,7 +751,7 @@ function tagPos(r,open){
   if(!open) return pct(P((x0+x1)/2,(y0+y1)/2,z+UP));
   return pct(P(...(r.tag||(sd==="y"?[x0*.05+x1*.95,y0,z+H+44]:sd==="x"?[x0,y0*.15+y1*.85,z+H+44]:x0>=YARD[2]?[x1+24,(y0+y1)/2,z-14]:[(x0+x1)/2,y1+24,z-14]))));
 }
-$("stage").insertAdjacentHTML("beforeend",house()+HOUSE.rooms.map(r=>`<button type="button" class="tag" data-id="${r.id}" aria-pressed="false" aria-label="${r.name}, ${r.type.toLowerCase()}${TWO?floorOf(r)===2?", upstairs":", ground floor":""}, $${r.usd} a night">${r.name} <span>$${r.usd}</span></button>`).join(""));
+$("stage").insertAdjacentHTML("beforeend",house()+HOUSE.rooms.map(r=>`<button type="button" class="tag" data-id="${r.id}" aria-pressed="false"></button>`).join(""));
 /* Yorliqlar bir-biriga yopishsa, ozgina suriladi. Ochiq xonaning yorlig'i joyida qoladi */
 let openId=null; const NODES=PARTS.map(()=>null); { let i=0; const g=[...document.querySelectorAll("#stage svg>.part")]; PARTS.forEach((p,k)=>{if(/^\s*<g class="[^"]*part/.test(p.svg)) NODES[k]=g[i++]}) }
 function placeTags(){
@@ -643,11 +766,14 @@ function setFloor(n){
   document.querySelectorAll(".tag").forEach(t=>t.hidden=TWO&&floorOf(byId(t.dataset.id))!==n);
   document.querySelectorAll("#floors button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.f===n));
 }
-if(TWO){
-  const count=f=>{const n=HOUSE.rooms.filter(r=>floorOf(r)===f).length;return n+(n===1?" room":" rooms")};
-  $("floors").innerHTML=[[2,"Upstairs"],[1,"Ground floor"]].map(([f,t])=>`<button type="button" data-f="${f}" aria-pressed="false"><b>${t}</b> ${count(f)}</button>`).join(""); $("floors").hidden=false;
+if(TWO){ $("floors").innerHTML=[2,1].map(f=>`<button type="button" data-f="${f}" aria-pressed="false"></button>`).join(""); $("floors").hidden=false }
+const level=r=>TWO?", "+T.floor[floorOf(r)].toLowerCase():"";
+function sayHouse(){
+  document.querySelectorAll(".tag").forEach(t=>{const r=byId(t.dataset.id); t.innerHTML=`${nm(r)} <span>$${r.usd}</span>`; t.setAttribute("aria-label",`${nm(r)}, ${kind(r).toLowerCase()}${level(r)}, ${T.night(r.usd)}`)});
+  document.querySelectorAll("#floors button").forEach(b=>b.innerHTML=`<b>${T.floor[b.dataset.f]}</b> ${T.rooms(HOUSE.rooms.filter(r=>floorOf(r)===+b.dataset.f).length)}`);
+  $("floors").setAttribute("aria-label",T.floors); placeTags();
 }
-setFloor(TWO?2:1); placeTags();
+setFloor(TWO?2:1); sayHouse();
 new ResizeObserver(placeTags).observe($("stage")); document.fonts?.addEventListener?.("loadingdone",placeTags);
 
 /* ---------- So'zanalar: gullar karavotlarni, eni xona kattaligini bildiradi ---------- */
@@ -710,10 +836,10 @@ function suzani(r){
 }
 document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="stitch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 .6H3.2" stroke="#fff" stroke-opacity=".12" stroke-width="1"/><path d="M0 2.2H3.2" stroke="#1b1430" stroke-opacity=".08" stroke-width=".8"/></pattern></defs></svg>`);
 /* Har qavat alohida dorda, bir dorda ko'pi bilan 4 ta. Qisqa qatorda o'ng tomoni bo'sh qoladi, shunda enlarni solishtirsa bo'ladi */
-{
+function sayRails(){
   const rows=(TWO?[2,1]:[1]).flatMap(f=>{const L=HOUSE.rooms.filter(r=>!TWO||floorOf(r)===f), n=Math.ceil(L.length/4), k=Math.ceil(L.length/n); return Array.from({length:n},(_,i)=>({f,first:i===0,L:L.slice(i*k,(i+1)*k)}))}).filter(q=>q.L.length);
   const sum=q=>q.L.reduce((t,r)=>t+r.m2,0), most=Math.max(...HOUSE.rooms.map(r=>r.m2)), wide=Math.max(most*2.5,...rows.map(sum));
-  $("rails").innerHTML=rows.map(q=>`${TWO&&q.first?`<h3 class="lvl">${q.f===2?"Upstairs":"Ground floor"}</h3>`:""}<ul class="rail" style="--cols:${q.L.map(r=>r.m2+"fr").join(" ")}${wide-sum(q)>1?` ${wide-sum(q)}fr`:""}">${q.L.map(r=>`<li><button type="button" class="cloth" data-id="${r.id}" style="--w:${r.m2/most}"><span class="art">${suzani(r)}</span><span><strong>${r.name}</strong><span class="d">${r.text}, ${r.m2}\u00a0m²</span><span class="p">$${r.usd} a night</span><span class="go">Choose dates</span></span></button></li>`).join("")}</ul>`).join("");
+  $("rails").innerHTML=rows.map(q=>`${TWO&&q.first?`<h3 class="lvl">${T.floor[q.f]}</h3>`:""}<ul class="rail" style="--cols:${q.L.map(r=>r.m2+"fr").join(" ")}${wide-sum(q)>1?` ${wide-sum(q)}fr`:""}">${q.L.map(r=>`<li><button type="button" class="cloth" data-id="${r.id}" style="--w:${r.m2/most}"><span class="art">${suzani(r)}</span><span><strong>${nm(r)}</strong><span class="d">${T.beds(r)}, ${r.m2+NB+T.sq}</span><span class="p">${up(T.night(r.usd))}</span><span class="go">${T.pick}</span></span></button></li>`).join("")}</ul>`).join("");
 }
 
 /* ---------- Yo'l chizig'i ---------- */
@@ -723,37 +849,34 @@ const SIGHT = {
   minaret:`<path d="M33 104 37 28h16l4 76z" fill="var(--roof)"/><path d="M45 28h8l4 76H45z" fill="var(--wall-l)" opacity=".55"/><g stroke="var(--wood)" stroke-width="2.4"><path d="M36.500 40h17M36 52h18M35.400 64h19M34.700 76h20.500M34 88h22"/></g><path d="M36.300 46h17.400" stroke="var(--water)" stroke-width="3"/><path d="M33 28h24l-2-7H35zM35 21V9h20v12z" fill="var(--wall-l)"/><path d="${arch(37.500,11,4,10)}${arch(43,11,4,10)}${arch(48.500,11,4,10)}" fill="var(--night)"/><path d="M33 9h24l-4-5H37z" fill="var(--roof)"/>`,
   ark:`<path d="M0 104 6 52h78l6 52z" fill="var(--roof)"/><path d="M6 52v-6h6v6h6v-6h6v6h42v-6h6v6h6v-6h6v6z" fill="var(--roof)"/><g stroke="var(--wood)" stroke-width="1.6" opacity=".55"><path d="M5 64h22M4 76h22M2 90h24M63 64h22M64 76h22M64 90h24"/></g><path d="M26 104V34q0-6 6-6t6 6v70zM52 104V34q0-6 6-6t6 6v70z" fill="var(--wall-l)"/><path d="M38 104V50h14v54z" fill="var(--wall-l)"/><path d="${arch(39.500,62,11,42)}" fill="var(--night)"/>`
 };
-$("walk").innerHTML = HOUSE.walk.map((s,i,a)=>`<li style="--m:${s.min};--gapm:${(a[i+1]?.min??s.min)-s.min}"><svg viewBox="0 0 90 104" aria-hidden="true">${SIGHT[s.art]}</svg><div><b>${s.name}</b>${s.min?s.min+" minutes":"You start here"}</div></li>`).join("");
+const sayWalk=()=>$("walk").innerHTML = HOUSE.walk.map((s,i,a)=>`<li style="--m:${s.min};--gapm:${(a[i+1]?.min??s.min)-s.min}"><svg viewBox="0 0 90 104" aria-hidden="true">${SIGHT[s.art]}</svg><div><b>${pick(s.name)}</b>${T.walk(s.min)}</div></li>`).join("");
 
 /* ---------- Taqvim ---------- */
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const day=s=>new Date(s+"T12:00");
 const add=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
-const fmt=(s,o)=>day(s).toLocaleDateString("en-GB",o);
-const long=s=>fmt(s,{weekday:"short",day:"numeric",month:"long",year:"numeric"});
 const TODAY=iso(new Date()), two=matchMedia("(min-width:640px)");
 const trip={in:null,out:null}; let view=TODAY.slice(0,8)+"01", focusDay=TODAY;
 const shift=(m,n)=>{const d=day(m);d.setMonth(d.getMonth()+n,1);return iso(d)};
-const monthName=m=>fmt(m,{month:"long"});
 
 function monthTable(m){
   const first=day(m), lead=(first.getDay()+6)%7, len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
   let cells=Array(lead).fill("<td></td>");
   for(let i=0;i<len;i++){
     const s=add(m,i), a=s===trip.in, b=s===trip.out, mid=trip.out&&s>trip.in&&s<trip.out;
-    cells.push(`<td class="${a?"a":""}${a&&trip.out?" has":""}${b?"b":""}${mid?"mid":""}"><button type="button" class="day" data-d="${s}" tabindex="${s===focusDay?0:-1}" aria-pressed="${a||b}" aria-label="${fmt(s,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}${a?", arrival":b?", departure":""}" ${s<TODAY?"disabled":""}>${i+1}</button></td>`);
+    cells.push(`<td class="${a?"a":""}${a&&trip.out?" has":""}${b?"b":""}${mid?"mid":""}"><button type="button" class="day" data-d="${s}" tabindex="${s===focusDay?0:-1}" aria-pressed="${a||b}" aria-label="${T.date(day(s))}${a?", "+T.arrive:b?", "+T.leave:""}" ${s<TODAY?"disabled":""}>${i+1}</button></td>`);
   }
   while(cells.length%7) cells.push("<td></td>");
   const rows=[]; for(let i=0;i<cells.length;i+=7) rows.push("<tr>"+cells.slice(i,i+7).join("")+"</tr>");
-  return `<table class="month"><caption>${fmt(m,{month:"long",year:"numeric"})}</caption><thead><tr>${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  return `<table class="month"><caption>${T.month(first)}</caption><thead><tr>${T.week.map(d=>`<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 function drawCal(refocus){
   const n=two.matches?2:1, end=shift(view,n);
   if(focusDay<view||focusDay>=end) focusDay = view<TODAY?TODAY:view;
   $("months").innerHTML=Array.from({length:n},(_,i)=>monthTable(shift(view,i))).join("");
-  const back=shift(view,-1); $("prev").disabled = view<=TODAY; $("prev").textContent="Back to "+monthName(back); $("next").textContent="Go to "+monthName(end);
-  $("hint").textContent = !trip.in?"Tap the day you arrive.":!trip.out?"Now tap the day you leave.":`${fmt(trip.in,{day:"numeric",month:"long"})} to ${fmt(trip.out,{day:"numeric",month:"long"})}. Tap a new day to start again.`;
+  const back=shift(view,-1); $("prev").disabled = view<=TODAY; $("prev").textContent=T.back(day(back)); $("next").textContent=T.next(day(end));
+  $("hint").textContent = T.hint[!trip.in?0:!trip.out?1:2](day(trip.in),day(trip.out));
   if(refocus) document.querySelector(`.day[data-d="${focusDay}"]`)?.focus();
 }
 $("months").addEventListener("click",e=>{
@@ -773,9 +896,9 @@ two.addEventListener("change",()=>drawCal());
 
 /* ---------- Xona tanlash va xabar ---------- */
 let room=HOUSE.rooms[0], message="", party=2;   // party: mehmon tanlagan son, kichik xonani ko'rib qaytganda ham saqlanadi
-const uzs=usd=>"about "+(Math.round(usd*HOUSE.uzsPerUsd/1000)*1000).toLocaleString("en-US")+" soʻm";
-const options=L=>L.map(r=>`<option value="${r.id}">${r.name}, $${r.usd}</option>`).join(""), lastOn={};   // lastOn: har qavatda oxirgi ko'rilgan xona
-$("fRoom").innerHTML=TWO?[[2,"Upstairs"],[1,"Ground floor"]].map(([f,t])=>`<optgroup label="${t}">${options(HOUSE.rooms.filter(r=>floorOf(r)===f))}</optgroup>`).join(""):options(HOUSE.rooms);
+const uzs=usd=>T.uzs(Math.round(usd*HOUSE.uzsPerUsd/1000)*1000);
+const options=L=>L.map(r=>`<option value="${r.id}">${nm(r)}, $${r.usd}</option>`).join(""), lastOn={};   // lastOn: har qavatda oxirgi ko'rilgan xona
+const sayRooms=()=>$("fRoom").innerHTML=TWO?[2,1].map(f=>`<optgroup label="${T.floor[f]}">${options(HOUSE.rooms.filter(r=>floorOf(r)===f))}</optgroup>`).join(""):options(HOUSE.rooms);
 
 /* Karavotni to'sib turgan daraxt, zina yoki xona xiralashadi */
 function blockers(r){
@@ -792,10 +915,10 @@ function openRoom(id){
 function select(id,open=true){
   room=byId(id); lastOn[floorOf(room)]=id;
   const st=document.documentElement.style; st.setProperty("--c",room.color); st.setProperty("--on",room.on); st.setProperty("--c-soft",light(room.color,.72));
-  $("pName").textContent=room.name+" room";
-  $("pDesc").textContent=`${room.type}${TWO?floorOf(room)===2?", upstairs":", ground floor":""}. ${room.text}, ${room.m2}\u00a0m², ${room.view||"window to the courtyard"}.`;
+  $("pName").textContent=$("bName").textContent=T.room(nm(room));
+  $("pDesc").textContent=`${kind(room)}${level(room)}. ${T.beds(room)}, ${room.m2+NB+T.sq}, ${pick(VIEW[room.view||"yard"]||room.view)}.`;
   $("pUsd").textContent="$"+room.usd; $("pUzs").textContent=uzs(room.usd);
-  $("bName").textContent=room.name+" room"; $("bCost").textContent="$"+room.usd+" a night";
+  $("bCost").textContent=up(T.night(room.usd));
   $("fRoom").value=id;
   const keep=Math.min(party,room.sleeps);
   $("fGuests").innerHTML=Array.from({length:room.sleeps},(_,i)=>`<option>${i+1}</option>`).join(""); $("fGuests").value=keep;
@@ -803,31 +926,32 @@ function select(id,open=true){
   compose();
 }
 function compose(){
-  const g=+$("fGuests").value, n=trip.out?Math.round((day(trip.out)-day(trip.in))/864e5):0, guests=g===1?"1 guest":g+" guests", nights=n===1?"1 night":n+" nights";
-  message = n ? `Hello! Is the ${room.name} room at ${HOUSE.name} free?\nArrival: ${long(trip.in)}\nDeparture: ${long(trip.out)}\n${nights}, ${guests}\nPrice on your page: $${room.usd*n}`
-    : trip.in ? `Hello! I would like to stay at ${HOUSE.name}, in the ${room.name} room, from ${long(trip.in)}. Is it free?`
-    : `Hello! I would like to stay at ${HOUSE.name}, in the ${room.name} room. Which dates are free?`;
-  $("msg").textContent=message;
-  $("sumText").textContent=n?`${nights} at $${room.usd}`:`$${room.usd} a night. Pick both days to see the total.`;
+  const n=trip.out?Math.round((day(trip.out)-day(trip.in))/864e5):0;
+  const ask=S=>S.ask({name:nm(room,S), house:HOUSE.name, nights:n, guests:+$("fGuests").value, sum:room.usd*n, from:trip.in&&day(trip.in), a:n&&S.date(day(trip.in)), b:n&&S.date(day(trip.out))});
+  /* Mehmon o'z tilida yozadi, egasi tagidagi o'zbekchasini o'qiydi */
+  const mine=T.hello+ask(T), host=T.i?"\n\nOʻzbekcha:\n"+ask(SAY.uz):"";
+  message=mine+host; $("msg").textContent=mine;
+  if(host){const s=document.createElement("span"); s.lang="uz"; s.textContent=host; $("msg").append(s)}
+  $("sumText").textContent=n?T.total(n,room.usd):T.noTotal(room.usd);
   $("sumUsd").textContent=n?"$"+room.usd*n:"";
   const wa="https://wa.me/"+HOUSE.whatsapp+"?text="+encodeURIComponent(message);
   $("waMain").href=wa;
-  const b=$("bBtn"); b.textContent=n?"WhatsApp":"Choose dates"; b.className="btn "+(n?"wa":"lamp"); b.href=n?wa:"#dates";
+  const b=$("bBtn"); b.textContent=n?"WhatsApp":T.pick; b.className="btn "+(n?"wa":"lamp"); b.href=n?wa:"#dates";
   n?(b.target="_blank",b.rel="noopener"):b.removeAttribute("target");
-  after("Nothing is booked until we reply.");
+  after(T.wait);
 }
 function after(t,cls=""){ $("after").className="after "+cls; $("after").textContent=t; }
 
 document.querySelectorAll(".tag,.room").forEach(el=>el.addEventListener("click",()=>{clearTimeout(first);select(el.dataset.id)}));
 document.querySelectorAll(".tag,.room").forEach(t=>["mouseenter","mouseleave"].forEach(ev=>t.addEventListener(ev,()=>document.querySelectorAll(`.room[data-id="${t.dataset.id}"]`).forEach(g=>g.classList.toggle("hot",ev==="mouseenter")))));
 $("floors").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b||b.getAttribute("aria-pressed")==="true"&&openId) return; clearTimeout(first); select(lastOn[b.dataset.f]||HOUSE.rooms.find(r=>floorOf(r)===+b.dataset.f).id)});
-document.querySelectorAll(".cloth").forEach(b=>b.addEventListener("click",()=>{clearTimeout(first);select(b.dataset.id);$("dates").scrollIntoView()}));
+$("rails").addEventListener("click",e=>{const b=e.target.closest(".cloth"); if(!b) return; clearTimeout(first); select(b.dataset.id); $("dates").scrollIntoView()});
 $("fRoom").addEventListener("change",e=>select(e.target.value));
 $("fGuests").addEventListener("change",e=>{party=+e.target.value;compose()});
-$("waMain").addEventListener("click",()=>after("WhatsApp opens in a new tab. If it does not, copy the message instead.","ok"));
+$("waMain").addEventListener("click",()=>after(T.opened,"ok"));
 $("copy").addEventListener("click",async()=>{
-  try{ await navigator.clipboard.writeText(message); after("Message copied. Paste it into any chat with us.","ok"); }
-  catch{ getSelection().selectAllChildren($("msg")); after("Your browser blocked copying. The message is selected, so copy it by hand.","bad"); }
+  try{ await navigator.clipboard.writeText(message); after(T.copied,"ok"); }
+  catch{ getSelection().selectAllChildren($("msg")); after(T.noCopy,"bad"); }
 });
 
 $("bigBtn").addEventListener("click",()=>$("big").showModal());
@@ -842,9 +966,21 @@ new IntersectionObserver(([e])=>$("bar").classList.toggle("away",e.isIntersectin
 /* Telefonda bitta oy ko'rinadi: joriy oyda bir haftadan kam qolsa, keyingisidan boshlaymiz */
 if(!two.matches && add(TODAY,7)>=shift(view,1)) view=shift(view,1);
 
+/* Til almashganda chizma, tanlangan xona, kunlar va mehmon soni o'z joyida qoladi */
+function sayRest(){
+  sayRails(); sayWalk(); sayRooms(); drawCal(); select(room.id,false);
+  $("langs").setAttribute("aria-label",T.langs); $("big").setAttribute("aria-label",T.driver);
+  document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",SAY[b.dataset.l]===T));
+}
+$("langs").addEventListener("click",e=>{
+  const l=e.target.closest("button")?.dataset.l; if(!l||SAY[l]===T) return;
+  T=SAY[l]; document.documentElement.lang=l; try{localStorage.setItem("lang",l)}catch{}
+  const u=new URL(location.href); if(u.searchParams.has("lang")){u.searchParams.set("lang",l); try{history.replaceState(null,"",u)}catch{}}
+  sayPage(); sayHouse(); sayRest();
+});
+
 /* Ochilish: avval derazalar yonadi, keyin birinchi xona ochiladi */
-drawCal();
-select(HOUSE.rooms[0].id,false);
+sayRest();
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const first=setTimeout(()=>openRoom(room.id),calm?0:1300);
 </script>
