@@ -10,7 +10,9 @@
 <meta name="theme-color" content="#0f2a57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700;800&display=swap" rel="stylesheet">
+<!-- Shrift orqada yuklanadi: sekin internetda ham matn darrov ko'rinadi -->
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   /* Sahifa ranglari */
@@ -25,7 +27,7 @@
   --lit-l:#fde8bd; --lit-r:#f4d49b; --lit-floor:#d79d5b; --lit-top:#fff3d6;
   --water:#3f9db8; --water-lt:#8fd0dd;
   /* Tanlangan xona rangi (skript almashtiradi) */
-  --c:#d9b310; --on:#1b2440;
+  --c:#d9b310; --c-soft:#f4eabd; --on:#1b2440;
   /* O'lchamlar */
   --r:10px; --gap:1.25rem; --sec:clamp(4rem,8vw,6.5rem);
   --body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
@@ -124,11 +126,11 @@ body.notes .note{display:block}
 .month caption{font:700 1.45rem/1.2 var(--head);text-align:left;padding-bottom:.6rem}
 .month th{font-weight:500;color:var(--soft);font-size:1rem;padding-bottom:.25rem}
 .month td{padding:2px 0;text-align:center}
-.month td.mid{background:color-mix(in srgb,var(--c) 28%,var(--paper))}
-.month td.a.has{background:linear-gradient(90deg,transparent 50%,color-mix(in srgb,var(--c) 28%,var(--paper)) 50%)}
-.month td.b{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,var(--paper)) 50%,transparent 50%)}
+.month td.mid{background:var(--c-soft)}
+.month td.a.has{background:linear-gradient(90deg,transparent 50%,var(--c-soft) 50%)}
+.month td.b{background:linear-gradient(90deg,var(--c-soft) 50%,transparent 50%)}
 .day{width:100%;max-width:3.1rem;height:2.9rem;border:0;background:none;border-radius:50%;font-weight:500;font-size:1.15rem;padding:0}
-.day:hover:not(:disabled){background:var(--paper);box-shadow:inset 0 0 0 2px var(--lapis)}
+@media (hover:hover){.day:hover:not(:disabled):not([aria-pressed=true]){background:var(--paper);box-shadow:inset 0 0 0 2px var(--lapis)}}
 .day:disabled{color:var(--soft);opacity:.45;cursor:not-allowed}
 .day[aria-pressed=true]{background:var(--c);color:var(--on);font-weight:700}
 .fields{display:grid;grid-template-columns:2fr 1fr;gap:1rem}
@@ -146,8 +148,8 @@ body.notes .note{display:block}
 /* Yo'l: daqiqalar bo'yicha chiziq */
 .walk{list-style:none;margin:2.5rem 0 0;padding:0;position:relative}
 .walk li{position:relative;display:grid;grid-template-columns:4.5rem 1fr;gap:0 1.75rem;align-items:center;padding-bottom:calc(var(--gapm)*.35rem)}
-.walk li::before{content:"";position:absolute;left:5.35rem;top:2.6rem;width:.9rem;height:.9rem;border-radius:50%;background:var(--lapis);translate:-50% -50%}
-.walk li:not(:last-child)::after{content:"";position:absolute;left:5.35rem;top:2.6rem;bottom:-2.6rem;border-left:3px dotted var(--lapis);translate:-1.5px 0}
+.walk li::before{content:"";position:absolute;left:5.35rem;top:2.6rem;width:.9rem;height:.9rem;border-radius:50%;background:var(--lapis);transform:translate(-50%,-50%)}
+.walk li:not(:last-child)::after{content:"";position:absolute;left:5.35rem;top:2.6rem;bottom:-2.6rem;border-left:3px dotted var(--lapis);transform:translateX(-1.5px)}
 .walk svg{width:4.5rem;height:5.2rem;display:block}
 .walk b{display:block;color:var(--ink);font:700 1.3rem/1.2 var(--head)}
 .walk div{color:var(--soft)}
@@ -194,7 +196,7 @@ footer p{margin-top:.4rem}
   .acts{grid-template-columns:3fr 2fr}
   .walk{height:13.5rem;margin:3rem 4.5rem 0}
   .walk::before{content:"";position:absolute;left:0;right:calc(100% - 18/18*100%);top:7.4rem;border-top:3px dotted var(--lapis)}
-  .walk li{position:absolute;left:calc(var(--m)/18*100%);top:0;width:9rem;translate:-50% 0;display:block;text-align:center;padding:0}
+  .walk li{position:absolute;left:calc(var(--m)/18*100%);top:0;width:9rem;transform:translateX(-50%);display:block;text-align:center;padding:0}
   .walk li::before{left:50%;top:calc(7.4rem + 1.5px)}
   .walk li:not(:last-child)::after{display:none}
   .walk svg{width:5.6rem;height:6.5rem;margin:0 auto 1.8rem}
@@ -210,6 +212,7 @@ footer p{margin-top:.4rem}
   .taxi .btns{flex-direction:column}
   .qa{grid-template-columns:4fr 7fr;gap:3rem}
 }
+@media (max-height:480px){.bar{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -614,7 +617,7 @@ $("next").addEventListener("click",()=>{view=shift(view,1);drawCal()});
 two.addEventListener("change",()=>drawCal());
 
 /* ---------- Xona tanlash va xabar ---------- */
-let room=HOUSE.rooms[0], message="";
+let room=HOUSE.rooms[0], message="", party=2;   // party: mehmon tanlagan son, kichik xonani ko'rib qaytganda ham saqlanadi
 const uzs=usd=>"about "+(Math.round(usd*HOUSE.uzsPerUsd/1000)*1000).toLocaleString("en-US")+" soʻm";
 $("fRoom").innerHTML=HOUSE.rooms.map(r=>`<option value="${r.id}">${r.name}, $${r.usd}</option>`).join("");
 
@@ -625,13 +628,13 @@ function openRoom(id){
 }
 function select(id,open=true){
   room=byId(id);
-  const st=document.documentElement.style; st.setProperty("--c",room.color); st.setProperty("--on",room.on);
+  const st=document.documentElement.style; st.setProperty("--c",room.color); st.setProperty("--on",room.on); st.setProperty("--c-soft",light(room.color,.72));
   $("pName").textContent=room.name+" room";
   $("pDesc").textContent=`${room.type}. ${room.text}, ${room.m2}\u00a0m², window to the courtyard.`;
   $("pUsd").textContent="$"+room.usd; $("pUzs").textContent=uzs(room.usd);
   $("bName").textContent=room.name+" room"; $("bCost").textContent="$"+room.usd+" a night";
   $("fRoom").value=id;
-  const keep=Math.min(+$("fGuests").value||room.sleeps,room.sleeps);
+  const keep=Math.min(party,room.sleeps);
   $("fGuests").innerHTML=Array.from({length:room.sleeps},(_,i)=>`<option>${i+1}</option>`).join(""); $("fGuests").value=keep;
   if(open) openRoom(id);
   compose();
@@ -656,7 +659,7 @@ document.querySelectorAll(".tag,.room").forEach(el=>el.addEventListener("click",
 document.querySelectorAll(".tag").forEach(t=>["mouseenter","mouseleave"].forEach(ev=>t.addEventListener(ev,()=>document.querySelector(`.room[data-id="${t.dataset.id}"]`).classList.toggle("hot",ev==="mouseenter"))));
 document.querySelectorAll(".cloth").forEach(b=>b.addEventListener("click",()=>{clearTimeout(first);select(b.dataset.id);$("dates").scrollIntoView()}));
 $("fRoom").addEventListener("change",e=>select(e.target.value));
-$("fGuests").addEventListener("change",compose);
+$("fGuests").addEventListener("change",e=>{party=+e.target.value;compose()});
 $("waMain").addEventListener("click",()=>after("WhatsApp opens in a new tab. If it does not, copy the message instead.","ok"));
 $("copy").addEventListener("click",async()=>{
   try{ await navigator.clipboard.writeText(message); after("Message copied. Paste it into any chat with us.","ok"); }
