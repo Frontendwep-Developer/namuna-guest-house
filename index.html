@@ -182,7 +182,9 @@ body.notes .note{display:block}
 .picked p{margin-top:.35rem;max-width:19em}
 #pDesc{min-height:2lh}
 .picked .cost{font-size:1.2rem;margin-top:.8rem}
-.picked .cost b{font:800 2.6rem/1 var(--head);margin-right:.15rem}
+.picked .cost b{font:800 2.6rem/1 var(--head);margin-right:.15rem;white-space:nowrap}
+.picked .cost small{font-size:.55em}
+@media (min-width:761px){.picked .cost span{display:block;margin-top:.3rem}}   /* qatorlar soni shriftga bog'liq bo'lmasin, sahifa sakramaydi */
 .picked .btn{margin-top:1.25rem}
 
 .head{display:grid;gap:.9rem}
@@ -275,8 +277,10 @@ body.notes .note{display:block}
 .fields label{display:flex;align-items:center;gap:.9rem;font-weight:700}
 .fields select{width:6rem;min-height:3.1rem;border:2px solid #7f8bab;border-radius:var(--r);padding:.4rem .7rem;background:var(--paper);font-weight:500}
 .fields select:hover{border-color:var(--lapis)}
-.sum{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1rem;font-size:1.15rem;min-height:3rem}
-.sum b{font:800 2.4rem/1 var(--head)}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.25rem 1rem;margin-bottom:1rem;font-size:1.15rem;min-height:3rem}
+.sum b{font:800 2.2rem/1 var(--head);white-space:nowrap}
+.sum small{font-size:.55em}
+.picked .cost b,.sum b{font-variant-numeric:lining-nums}   /* font: qisqartmasi buni o'chiradi, eski raqamlarda 000 "ooo" ga o'xshaydi */
 /* Suhbat oynasi: egasining telefonida xabar shunday ko'rinadi */
 .chat{margin-top:.6rem;border-radius:var(--r);overflow:hidden;background:var(--chat)}
 .chat-top{display:flex;align-items:center;gap:.75rem;padding:.6rem 1rem;background:var(--chat-top);color:#fff;line-height:1.2}
@@ -344,12 +348,10 @@ footer p{margin-top:.4rem}
   .lead{font-size:1.25rem;line-height:1.3;margin-top:.7rem}
   .house{margin-top:.5rem}
   .house figcaption{font-size:1rem;line-height:1.35;padding-top:0}
-  .picked h2{font-size:1.9rem;padding-right:5.5rem}
+  .picked h2{font-size:1.9rem}
   .picked p{line-height:1.3}
   .picked .cost{font-size:1.1rem;margin-top:.35rem}
-  .picked .cost b{position:absolute;right:0;top:-.1rem;margin:0;color:var(--lamp)}
-  .picked .cost [data-t]{display:inline-block}
-  .picked .cost [data-t]::first-letter{text-transform:uppercase}
+  .picked .cost b{font-size:2rem;color:var(--lamp)}
   .picked .btn{width:100%;margin-top:.75rem}
   .pics{margin-inline:-1rem;border-radius:0}
   .cloth{padding-left:0}
@@ -439,7 +441,7 @@ footer p{margin-top:.4rem}
   <div class="picked" aria-live="polite">
     <h2 id="pName"></h2>
     <p id="pDesc"></p>
-    <p class="cost"><b id="pUsd"></b> <span data-t="night">a night with breakfast,</span> <span id="pUzs" class="nb"></span></p>
+    <p class="cost"><b id="pSom"></b> <span data-t="night">a night with breakfast</span></p>
     <a class="btn lamp" href="#dates" data-t="pick">Choose your dates</a>
   </div>
 </div></header>
@@ -479,7 +481,7 @@ footer p{margin-top:.4rem}
       </fieldset>
     </div>
     <div>
-      <div class="sum"><span id="sumText"></span><b id="sumUsd"></b></div>
+      <div class="sum"><span id="sumText"></span><b id="sumSom"></b></div>
       <strong data-t="yourMsg">Your message, with a copy in Uzbek for the host</strong>
       <div class="chat">
         <div class="chat-top"><span id="chatArt"></span><span><b id="chatName"></b>WhatsApp</span></div>
@@ -563,10 +565,11 @@ footer p{margin-top:.4rem}
    Xona:  floor  1 yoki 2 (yozilmasa 1).  box  rejadagi o'rni [x0, y0, x1, y1].
           beds   "d" ikki kishilik, "s" bir kishilik. Karavot, gilam, so'zana va gullar shundan chiziladi.
           fruit  so'zana mevasi: behi, anor, tut, orik, uzum, gilos, olma, bodom (yozilmasa id olinadi).
+          som    bir kechalik narx, soʻmda, toʻliq: 390000. Dollarda yozilmaydi: reklama va valyuta qonuni narxni soʻmda talab qiladi.
           name   yozilmasa mevaning nomi. Raqam ham bo'ladi ("3" → 3-xona, Номер 3, Room 3) yoki [o'zbekcha, ruscha, inglizcha].
           photos xona suratlari ["suratlar/behi.webp", ...]. Yozilmasa, suratning o'rnida xonaning chizmasi turadi.
           panel  egasi paneli: "namuna" bo'lsa hammasi shu brauzerda saqlanadi, haqiqiy uyda server manzili (server/ papkasi). Yozilmasa, panel ham, band kunlar ham yo'q.
-          extras qo'shimcha xizmatlar: {id, usd, per, name}. per: car, person, load, group yoki uch tilda matn, narx o'rniga # qo'yiladi. Yozilmasa, bu qism chiqmaydi.
+          extras qo'shimcha xizmatlar: {id, som, per, name}. per: car, person, load, group yoki uch tilda matn, narx o'rniga # qo'yiladi. Yozilmasa, bu qism chiqmaydi.
           scores haqiqiy baho: [{site:"Booking.com", score:9.4, of:10, count:218, date:"2026-12", url:"https://..."}]. O'ylab topilgan baho yozilmaydi! Yozilmasa, bu qator chiqmaydi.
           aiPhotos: true  suratlar ostida "sun'iy intellektda yaratilgan" yozuvi chiqadi. Haqiqiy uyda bu qator ham, bunday suratlar ham bo'lmaydi.
           type   single, double, twin, triple yoki family.  view  "yard", "gallery" yoki uch tilda matn.  tag  ochilganda nomi turadigan joy [x, y, balandlik], shart emas.
@@ -577,20 +580,19 @@ footer p{margin-top:.4rem}
 const HOUSE = {
   name: "Namuna Guest House",
   whatsapp: "",            // masalan 998901234567; namunada bo'sh
-  uzsPerUsd: 12186,        // kurs, 2026-yil dekabr
   aiPhotos: true,
   panel: "namuna",
   extras: [
-    {id:"pickup",  usd:10, per:"car",    name:["Aeroport yoki vokzaldan kutib olish","Встреча в аэропорту или на вокзале","Airport or station pickup"]},
-    {id:"dinner",  usd:7,  per:"person", name:["Uyda pishirilgan kechki ovqat","Домашний ужин","Home-cooked dinner"]},
-    {id:"laundry", usd:4,  per:"load",   name:["Kir yuvish","Стирка","Laundry"]},
-    {id:"walk",    usd:28, per:"group",  name:["Gid bilan eski shahar boʻylab sayr","Прогулка с гидом по старому городу","Old town walk with a guide"]}
+    {id:"pickup",  som:120000, per:"car",    name:["Aeroport yoki vokzaldan kutib olish","Встреча в аэропорту или на вокзале","Airport or station pickup"]},
+    {id:"dinner",  som:85000,  per:"person", name:["Uyda pishirilgan kechki ovqat","Домашний ужин","Home-cooked dinner"]},
+    {id:"laundry", som:50000,  per:"load",   name:["Kir yuvish","Стирка","Laundry"]},
+    {id:"walk",    som:340000, per:"group",  name:["Gid bilan eski shahar boʻylab sayr","Прогулка с гидом по старому городу","Old town walk with a guide"]}
   ],
   rooms: [
-    {id:"behi", type:"double", sleeps:2, usd:32, m2:17, photos:["suratlar/behi.webp"], color:"#d9b310", on:"#1b2440", beds:["d"],         box:[0,100,100,270], tag:[0,185,96]},
-    {id:"anor", type:"family", sleeps:4, usd:48, m2:26, photos:["suratlar/anor.webp"], color:"#b5203a", on:"#ffffff", beds:["d","s","s"], box:[0,0,230,100], tag:[220,0,92]},
-    {id:"tut",  type:"twin",   sleeps:2, usd:34, m2:18, photos:["suratlar/tut.webp"], color:"#5a3a94", on:"#ffffff", beds:["s","s"],     box:[230,0,440,100], tag:[362,0,114]},
-    {id:"orik", type:"single", sleeps:1, usd:22, m2:11, photos:["suratlar/orik.webp"], color:"#ec7f35", on:"#1b2440", beds:["s"],         box:[340,100,440,215], tag:[464,175,-14]}
+    {id:"behi", type:"double", sleeps:2, som:390000, m2:17, photos:["suratlar/behi.webp"], color:"#d9b310", on:"#1b2440", beds:["d"],         box:[0,100,100,270], tag:[0,185,96]},
+    {id:"anor", type:"family", sleeps:4, som:585000, m2:26, photos:["suratlar/anor.webp"], color:"#b5203a", on:"#ffffff", beds:["d","s","s"], box:[0,0,230,100], tag:[220,0,92]},
+    {id:"tut",  type:"twin",   sleeps:2, som:415000, m2:18, photos:["suratlar/tut.webp"], color:"#5a3a94", on:"#ffffff", beds:["s","s"],     box:[230,0,440,100], tag:[362,0,114]},
+    {id:"orik", type:"single", sleeps:1, som:270000, m2:11, photos:["suratlar/orik.webp"], color:"#ec7f35", on:"#1b2440", beds:["s"],         box:[340,100,440,215], tag:[464,175,-14]}
   ],
   plan: {
     size:[440,440], yard:[100,100,340,340],
@@ -638,7 +640,7 @@ const byId = id => HOUSE.rooms.find(r=>r.id===id);
 
 /* ===== Hamma uyda bir xil matnlar ===== */
 const TEXT = {
-  night:["bir kechaga, nonushta bilan,","за ночь с завтраком,"],
+  night:["bir kechaga, nonushta bilan","за ночь с завтраком"],
   pick:["Kunlarni tanlash","Выбрать даты"],
   roomsIntro:["Har bir soʻzana oʻz xonasini koʻrsatadi. Katta gul ikki kishilik karavot, kichigi bir kishilik karavot. Soʻzana qancha keng boʻlsa, xona shuncha katta.","Каждое сюзане рассказывает о своём номере. Большой цветок означает двуспальную кровать, маленький односпальную, а чем шире ткань, тем просторнее номер."],
   datesTitle:["Kunlaringiz boʻshmi, soʻrang","Спросите, свободны ли ваши даты"],
@@ -658,7 +660,7 @@ const FRUITS = {behi:["Behi","Айва","Quince"],anor:["Anor","Гранат","P
 const TYPE = {single:["Bir kishilik xona","Одноместный номер","Single room"],double:["Ikki kishilik xona","Двухместный номер","Double room"],twin:["Ikki kishilik xona","Двухместный номер","Twin room"],triple:["Uch kishilik xona","Трёхместный номер","Triple room"],family:["Oilaviy xona","Семейный номер","Family room"]};
 const VIEW = {yard:["derazasi hovliga qaragan","окно во двор","window to the courtyard"],gallery:["eshigi ayvonga ochiladi","дверь на галерею","door to the gallery"]};
 /* Qo'shimcha xizmat narxi nimaga: # o'rniga narx qo'yiladi */
-const PER = {car:["mashinasiga $#","$# за машину","$# per car"],person:["kishiga $#","$# с человека","$# per person"],load:["bir martasi $#","$# за одну стирку","$# per load"],group:["4 kishigacha $#","$# до 4 человек","$# for up to 4 people"]};
+const PER = {car:["mashinasiga #","# за машину","# per car"],person:["kishiga #","# с человека","# per person"],load:["bir martasi #","# за одну стирку","# per load"],group:["4 kishigacha #","# до 4 человек","# for up to 4 people"]};
 const NB="\u00a0", num=x=>/^\d+$/.test(x), up=s=>s[0].toUpperCase()+s.slice(1), money=(n,gap)=>String(n).replace(/\B(?=(\d{3})+$)/g,gap);
 const wd=d=>(d.getDay()+6)%7;                                             // dushanba 0
 const ru=(n,one,few,many)=>n+" "+(n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many);
@@ -668,17 +670,18 @@ const SAY = {
   uz:(()=>{
     const m=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentyabr","oktyabr","noyabr","dekabr"], w=["dushanba","seshanba","chorshanba","payshanba","juma","shanba","yakshanba"], n=["","bitta","ikkita","uchta","toʻrtta","beshta","oltita"];
     const dm=d=>d.getDate()+"-"+m[d.getMonth()], dmy=d=>d.getFullYear()+"-yil "+dm(d), room=x=>num(x)?x+"-xona":x+" xonasi";
+    const som=n=>money(n,NB)+NB+"soʻm";
     return {i:0, sq:"m²", week:["Du","Se","Ch","Pa","Ju","Sh","Ya"], room, dm, date:d=>dmy(d)+", "+w[wd(d)], month:d=>up(m[d.getMonth()])+" "+d.getFullYear(),
       back:d=>up(m[d.getMonth()])+"ga qaytish", next:d=>up(m[d.getMonth()])+"ga oʻtish",
       fits:q=>q+" kishilik",
       beds:r=>beds(r,c=>c.map(([k,q])=>n[q]+(k==="d"?" ikki":" bir")+" kishilik").join(" va ")+" karavot"),
       also:"Yana kerak", score:x=>`${x.site}’da <b>${x.of} dan ${x.n}</b> baho, ${x.count} ta sharh (${x.when.toLowerCase()}).`, reviews:"Sharhlarni oʻqish",
       made:"Xona suratlari sunʼiy intellektda yaratilgan.",
-      floor:{1:"1-qavat",2:"2-qavat"}, rooms:q=>q+" ta xona", night:u=>"kechasi $"+u, uzs:s=>"taxminan "+money(s,NB)+NB+"soʻm", walk:q=>q?q+" daqiqa":"Yoʻl shu yerdan",
+      floor:{1:"1-qavat",2:"2-qavat"}, rooms:q=>q+" ta xona", som, night:u=>"kechasi "+som(u), walk:q=>q?q+" daqiqa":"Yoʻl shu yerdan",
       hint:[()=>"Keladigan kuningizni bosing.",()=>"Endi ketadigan kuningizni bosing.",(a,b)=>`${dm(a)}dan ${dm(b)}gacha. Qayta tanlash uchun boshqa kunni bosing.`],
-      total:(q,u)=>`${q} kecha, kechasi $${u} dan`, noTotal:u=>`Kechasi $${u}. Jami narxni koʻrish uchun ikkala kunni tanlang.`,
+      total:(q,u)=>`${q} kecha, kechasi ${som(u)}dan`, noTotal:u=>`Kechasi ${som(u)}. Jami narxni koʻrish uchun ikkala kunni tanlang.`,
       hello:"Assalomu alaykum! ",
-      ask:o=>o.nights?`${o.house}, ${room(o.name)} boʻshmi?\nKelish: ${o.a}\nKetish: ${o.b}\n${o.nights} kecha, ${o.guests} kishi\nSahifadagi narx: $${o.sum}`:o.from?`${o.house}, ${room(o.name)}da ${dmy(o.from)}dan turmoqchiman. Boʻshmi?`:`${o.house}, ${room(o.name)}da turmoqchiman. Qaysi kunlar boʻsh?`,
+      ask:o=>o.nights?`${o.house}, ${room(o.name)} boʻshmi?\nKelish: ${o.a}\nKetish: ${o.b}\n${o.nights} kecha, ${o.guests} kishi\nSahifadagi narx: ${som(o.sum)}`:o.from?`${o.house}, ${room(o.name)}da ${dmy(o.from)}dan turmoqchiman. Boʻshmi?`:`${o.house}, ${room(o.name)}da turmoqchiman. Qaysi kunlar boʻsh?`,
       busy:"band", key:"Chizilgan kunlar band.", full:"Bu kunlarda band", lost:x=>`Bu kunlarda ${room(x)} band. Boshqa kun yoki boshqa xonani tanlang.`, noBusy:"Band kunlar yuklanmadi. Xabar yuboring, xona boʻsh yoki bandligini aytamiz.",
       wait:"Biz javob bermagunimizcha xona band qilinmaydi.", opened:"WhatsApp yangi oynada ochiladi. Ochilmasa, xabarni nusxalab oling.", copied:"Xabar nusxalandi. Uni biz bilan istalgan suhbatga qoʻying.", noCopy:"Brauzer nusxalashga ruxsat bermadi. Xabar belgilab qoʻyildi, uni qoʻlda nusxalang.",
       arrive:"kelish", leave:"ketish", pick:"Kunlarni tanlash", floors:"Qavat", langs:"Til", driver:"Haydovchi uchun manzil"};
@@ -686,17 +689,18 @@ const SAY = {
   ru:(()=>{
     const m=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"], g=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"], w=["пн","вт","ср","чт","пт","сб","вс"], n=["","одна","две","три","четыре","пять","шесть"];
     const dm=d=>d.getDate()+" "+g[d.getMonth()], dmy=d=>dm(d)+" "+d.getFullYear(), room=x=>num(x)?"номер "+x:"номер «"+x+"»";
+    const som=n=>money(n,NB)+NB+"сум";
     return {i:1, sq:"м²", week:w.map(up), room:x=>up(room(x)), dm, date:d=>w[wd(d)]+", "+dmy(d), month:d=>up(m[d.getMonth()])+" "+d.getFullYear(),
       back:d=>"Показать "+m[d.getMonth()], next:d=>"Показать "+m[d.getMonth()],
       fits:q=>q===1?"для 1 гостя":"до "+q+" гостей",
       beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" двуспальн":" односпальн")+(q===1?"ая":q<5?"ые":"ых")).join(" и ")+(z===1?" кровать":z<5?" кровати":" кроватей")),
       also:"Также нужны", score:x=>`<b>${x.n} из ${x.of}</b> на ${x.site}, ${ru(x.count,"отзыв","отзыва","отзывов")}, ${x.when.toLowerCase()}.`, reviews:"Читать отзывы",
       made:"Фотографии номеров созданы искусственным интеллектом.",
-      floor:{1:"Первый этаж",2:"Второй этаж"}, rooms:q=>ru(q,"номер","номера","номеров"), night:u=>"$"+u+" за ночь", uzs:s=>"около "+money(s,NB)+NB+"сумов", walk:q=>q?ru(q,"минута","минуты","минут"):"Начало пути",
+      floor:{1:"Первый этаж",2:"Второй этаж"}, rooms:q=>ru(q,"номер","номера","номеров"), som, night:u=>som(u)+" за ночь", walk:q=>q?ru(q,"минута","минуты","минут"):"Начало пути",
       hint:[()=>"Нажмите на день заезда.",()=>"Теперь нажмите на день выезда.",(a,b)=>`С ${dm(a)} по ${dm(b)}. Чтобы выбрать заново, нажмите на другой день.`],
-      total:(q,u)=>ru(q,"ночь","ночи","ночей")+" по $"+u, noTotal:u=>`$${u} за ночь. Выберите оба дня, чтобы увидеть сумму.`,
+      total:(q,u)=>ru(q,"ночь","ночи","ночей")+" по "+som(u), noTotal:u=>`${som(u)} за ночь. Выберите оба дня, чтобы увидеть сумму.`,
       hello:"Здравствуйте! ",
-      ask:o=>o.nights?`Свободен ли ${room(o.name)} в ${o.house}?\nЗаезд: ${o.a}\nВыезд: ${o.b}\n${ru(o.nights,"ночь","ночи","ночей")}, ${ru(o.guests,"гость","гостя","гостей")}\nЦена на вашей странице: $${o.sum}`:o.from?`Хочу остановиться в ${o.house}, ${room(o.name)}, с ${dmy(o.from)}. Он свободен?`:`Хочу остановиться в ${o.house}, ${room(o.name)}. Какие даты свободны?`,
+      ask:o=>o.nights?`Свободен ли ${room(o.name)} в ${o.house}?\nЗаезд: ${o.a}\nВыезд: ${o.b}\n${ru(o.nights,"ночь","ночи","ночей")}, ${ru(o.guests,"гость","гостя","гостей")}\nЦена на вашей странице: ${som(o.sum)}`:o.from?`Хочу остановиться в ${o.house}, ${room(o.name)}, с ${dmy(o.from)}. Он свободен?`:`Хочу остановиться в ${o.house}, ${room(o.name)}. Какие даты свободны?`,
       busy:"занято", key:"Зачёркнутые дни заняты.", full:"Занят в эти дни", lost:x=>`В эти дни ${room(x)} занят. Выберите другие дни или другой номер.`, noBusy:"Не удалось загрузить занятые дни. Напишите нам, и мы ответим, свободен ли номер.",
       wait:"Бронь действует только после нашего ответа.", opened:"WhatsApp откроется в новой вкладке. Если не открылся, скопируйте текст.", copied:"Сообщение скопировано. Вставьте его в любой чат с нами.", noCopy:"Браузер не дал скопировать. Сообщение выделено, скопируйте его вручную.",
       arrive:"заезд", leave:"выезд", pick:"Выбрать даты", floors:"Этаж", langs:"Язык", driver:"Адрес для водителя"};
@@ -704,17 +708,18 @@ const SAY = {
   en:(()=>{
     const m=["January","February","March","April","May","June","July","August","September","October","November","December"], w=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], n=["","one","two","three","four","five","six"];
     const dm=d=>d.getDate()+" "+m[d.getMonth()], dmy=d=>dm(d)+" "+d.getFullYear(), the=x=>num(x)?"Room "+x:"the "+x+" room", some=(q,x)=>q+" "+x+(q===1?"":"s");
+    const som=n=>money(n,",")+NB+"soʻm";
     return {i:2, sq:"m²", week:w, room:x=>num(x)?"Room "+x:x+" room", dm, date:d=>w[wd(d)]+", "+dmy(d), month:d=>m[d.getMonth()]+" "+d.getFullYear(),
       back:d=>"Back to "+m[d.getMonth()], next:d=>"Go to "+m[d.getMonth()],
       fits:q=>"Sleeps "+q,
       beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" double":" single")).join(" and ")+(z===1?" bed":" beds")),
       also:"We would also like", score:x=>`<b>${x.n} out of ${x.of}</b> on ${x.site}, ${some(x.count,"review")}, ${x.when}.`, reviews:"Read the reviews",
       made:"The room pictures were made with AI.",
-      floor:{1:"Ground floor",2:"Upstairs"}, rooms:q=>some(q,"room"), night:u=>"$"+u+" a night", uzs:s=>"about "+money(s,",")+NB+"soʻm", walk:q=>q?some(q,"minute"):"You start here",
+      floor:{1:"Ground floor",2:"Upstairs"}, rooms:q=>some(q,"room"), som, night:u=>som(u)+" a night", walk:q=>q?some(q,"minute"):"You start here",
       hint:[()=>"Tap the day you arrive.",()=>"Now tap the day you leave.",(a,b)=>`${dm(a)} to ${dm(b)}. Tap a new day to start again.`],
-      total:(q,u)=>some(q,"night")+" at $"+u, noTotal:u=>`$${u} a night. Pick both days to see the total.`,
+      total:(q,u)=>some(q,"night")+" at "+som(u), noTotal:u=>`${som(u)} a night. Pick both days to see the total.`,
       hello:"Hello! ",
-      ask:o=>o.nights?`Is ${the(o.name)} at ${o.house} free?\nArrival: ${o.a}\nDeparture: ${o.b}\n${some(o.nights,"night")}, ${some(o.guests,"guest")}\nPrice on your page: $${o.sum}`:o.from?`I would like to stay at ${o.house}, in ${the(o.name)}, from ${dmy(o.from)}. Is it free?`:`I would like to stay at ${o.house}, in ${the(o.name)}. Which dates are free?`,
+      ask:o=>o.nights?`Is ${the(o.name)} at ${o.house} free?\nArrival: ${o.a}\nDeparture: ${o.b}\n${some(o.nights,"night")}, ${some(o.guests,"guest")}\nPrice on your page: ${som(o.sum)}`:o.from?`I would like to stay at ${o.house}, in ${the(o.name)}, from ${dmy(o.from)}. Is it free?`:`I would like to stay at ${o.house}, in ${the(o.name)}. Which dates are free?`,
       busy:"taken", key:"Crossed-out days are taken.", full:"Taken on these days", lost:x=>`${up(the(x))} is taken on these days. Pick other days or another room.`, noBusy:"We could not load the taken days. Send your message and we will tell you if the room is free.",
       wait:"Nothing is booked until we reply.", opened:"WhatsApp opens in a new tab. If it does not, copy the message instead.", copied:"Message copied. Paste it into any chat with us.", noCopy:"Your browser blocked copying. The message is selected, so copy it by hand.",
       arrive:"arrival", leave:"departure", pick:"Choose dates", floors:"Floor", langs:"Language", driver:"Address for the driver"};
@@ -986,7 +991,7 @@ function setFloor(n){
 if(TWO){ $("floors").innerHTML=[2,1].map(f=>`<button type="button" data-f="${f}" aria-pressed="false"></button>`).join(""); $("floors").hidden=false }
 const level=r=>TWO?", "+T.floor[floorOf(r)].toLowerCase():"";
 function sayHouse(){
-  document.querySelectorAll(".tag").forEach(t=>{const r=byId(t.dataset.id); t.innerHTML=`${nm(r)} <span>$${r.usd}</span>`; t.setAttribute("aria-label",`${nm(r)}, ${kind(r).toLowerCase()}${level(r)}, ${T.night(r.usd)}`)});
+  document.querySelectorAll(".tag").forEach(t=>{const r=byId(t.dataset.id); t.innerHTML=`${nm(r)} <span>${T.som(r.som)}</span>`; t.setAttribute("aria-label",`${nm(r)}, ${kind(r).toLowerCase()}${level(r)}, ${T.night(r.som)}`)});
   document.querySelectorAll("#floors button").forEach(b=>b.innerHTML=`<b>${T.floor[b.dataset.f]}</b> ${T.rooms(HOUSE.rooms.filter(r=>floorOf(r)===+b.dataset.f).length)}`);
   $("floors").setAttribute("aria-label",T.floors); placeTags();
 }
@@ -1063,7 +1068,7 @@ const pics=r=>r.photos?.length?`<div class="pics${r.photos.length>1?" many":""}"
 /* Har qavat alohida, bir qatorda ko'pi bilan 2 ta xona. Kattaroq xonaning surati kengroq */
 function sayRails(){
   const rows=(TWO?[2,1]:[1]).flatMap(f=>{const L=HOUSE.rooms.filter(r=>!TWO||floorOf(r)===f), n=Math.ceil(L.length/2); return Array.from({length:n},(_,i)=>({f,first:i===0,L:L.slice(i*2,i*2+2)}))}).filter(q=>q.L.length);
-  $("rails").innerHTML=rows.map(q=>`${TWO&&q.first?`<h3 class="lvl">${T.floor[q.f]}</h3>`:""}<ul class="rail${q.L.length>1?"":" one"}" style="--cols:${q.L.map(r=>`minmax(0,${Math.round(Math.sqrt(r.m2)*10)}fr)`).join(" ")}">${q.L.map(r=>`<li data-id="${r.id}">${pics(r)}<button type="button" class="cloth" data-id="${r.id}"><span class="art">${suzani(r)}</span><span class="txt"><strong>${nm(r)}</strong><span class="d">${T.beds(r)}, ${r.m2+NB+T.sq}</span><span class="p">${up(T.night(r.usd))}</span><span class="go">${T.pick}</span></span></button></li>`).join("")}</ul>`).join("")+(HOUSE.aiPhotos?`<p class="made">${T.made}</p>`:"");
+  $("rails").innerHTML=rows.map(q=>`${TWO&&q.first?`<h3 class="lvl">${T.floor[q.f]}</h3>`:""}<ul class="rail${q.L.length>1?"":" one"}" style="--cols:${q.L.map(r=>`minmax(0,${Math.round(Math.sqrt(r.m2)*10)}fr)`).join(" ")}">${q.L.map(r=>`<li data-id="${r.id}">${pics(r)}<button type="button" class="cloth" data-id="${r.id}"><span class="art">${suzani(r)}</span><span class="txt"><strong>${nm(r)}</strong><span class="d">${T.beds(r)}, ${r.m2+NB+T.sq}</span><span class="p">${up(T.night(r.som))}</span><span class="go">${T.pick}</span></span></button></li>`).join("")}</ul>`).join("")+(HOUSE.aiPhotos?`<p class="made">${T.made}</p>`:"");
 }
 
 /* ---------- Yo'l chizig'i ---------- */
@@ -1076,13 +1081,13 @@ const SIGHT = {
 const sayWalk=()=>$("walk").innerHTML = HOUSE.walk.map((s,i,a)=>`<li style="--m:${s.min};--gapm:${(a[i+1]?.min??s.min)-s.min}"><svg viewBox="0 0 90 104" aria-hidden="true">${SIGHT[s.art]}</svg><div><b>${pick(s.name)}</b>${T.walk(s.min)}</div></li>`).join("");
 
 /* [holat: band kechalar, narxlar va so'rovlar. Sahifa, egasi paneli va server shu bitta koddan foydalanadi, uy-yasa.mjs ko'chiradi.
-   busy {xona:["2027-01-04",...]} shu kechasi xona band, ketadigan kun ochiq.  usd {xona:narx}.  asks so'rovlar, state: new, yes, no */
+   busy {xona:["2027-01-04",...]} shu kechasi xona band, ketadigan kun ochiq.  som {xona:narx}.  asks so'rovlar, state: new, yes, no */
 const add=(s,n)=>{const d=new Date(s+"T12:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const isDay=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+"T12:00Z"))&&add(s,0)===s;
 const nights=(a,b)=>{const L=[]; for(let s=a;s<b&&L.length<400;s=add(s,1)) L.push(s); return L};
 const taken=(st,id,a,b)=>nights(a,b).some(s=>st.busy[id]?.includes(s));
 /* Eskirgan kechalar va bir oy oldin tugagan so'rovlar o'chadi */
-const prune=(st,today)=>({busy:Object.fromEntries(Object.entries(st.busy).map(([k,v])=>[k,v.filter(s=>s>=add(today,-1))])),usd:st.usd,asks:st.asks.filter(q=>q.out>=add(today,-30))});
+const prune=(st,today)=>({busy:Object.fromEntries(Object.entries(st.busy).map(([k,v])=>[k,v.filter(s=>s>=add(today,-1))])),som:st.som,asks:st.asks.filter(q=>q.out>=add(today,-30))});
 /* Bitta o'zgarish. Yangi holatni qaytaradi, bo'lmasa sababini aytib to'xtaydi: xato, band, kop */
 function change(old,op,rooms,today){
   const st=structuredClone(prune(old,today)), stop=why=>{throw Error(why)}, r=rooms.find(x=>x.id===op.room);
@@ -1092,13 +1097,13 @@ function change(old,op,rooms,today){
     if(taken(st,r.id,op.in,op.out)) stop("band");
     const open=st.asks.filter(q=>q.state==="new"); if(open.some(q=>["room","in","out","guests"].every(k=>q[k]===op[k]))) return st;
     if(open.length>=60) stop("kop");
-    st.asks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),room:r.id,in:op.in,out:op.out,guests:op.guests,usd:(st.usd[r.id]??r.usd)*nights(op.in,op.out).length,at:Date.now(),state:"new"});
+    st.asks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),room:r.id,in:op.in,out:op.out,guests:op.guests,som:(st.som[r.id]??r.som)*nights(op.in,op.out).length,at:Date.now(),state:"new"});
   } else if(op.op==="night"){
     if(!r||!isDay(op.night)||op.night<today||op.night>add(today,730)) stop("xato");
     (op.on?shut:free)(r.id,[op.night]);
   } else if(op.op==="price"){
-    const L=Object.entries(op.usd||{}); if(!L.length||L.some(([id,n])=>!rooms.some(x=>x.id===id)||!Number.isInteger(n)||n<1||n>2000)) stop("xato");
-    Object.assign(st.usd,op.usd);
+    const L=Object.entries(op.som||{}); if(!L.length||L.some(([id,n])=>!rooms.some(x=>x.id===id)||!Number.isInteger(n)||n<1e4||n>2e7)) stop("xato");
+    Object.assign(st.som,op.som);
   } else if(op.op==="answer"){
     const q=st.asks.find(x=>x.id===op.id); if(!q||!["new","yes","no"].includes(op.to)) stop("xato"); if(q.state===op.to) return st;
     const L=nights(q.in,q.out); if(op.to==="yes"){ if(taken(st,q.room,q.in,q.out)) stop("band"); shut(q.room,L) } else if(q.state==="yes") free(q.room,L);
@@ -1110,10 +1115,10 @@ function change(old,op,rooms,today){
 /* [namuna: server yo'q, hammasi shu brauzerda. Boshida misol uchun band kunlar va ikkita so'rov turadi */
 const demoKey=name=>"uy:"+name;
 function demoState(name,rooms,today){
-  try{const s=JSON.parse(localStorage.getItem(demoKey(name))); if(s?.busy&&s.usd&&s.asks) return prune(s,today)}catch{}
-  const spans=[[[2,3],[9,12],[24,26]],[[5,8],[17,19],[33,37]],[[1,2],[12,15],[28,30]],[[6,7],[14,18],[40,43]]], st={busy:{},usd:{},asks:[]};
+  try{const s=JSON.parse(localStorage.getItem(demoKey(name))); if(s?.busy&&s.som&&s.asks) return prune(s,today)}catch{}
+  const spans=[[[2,3],[9,12],[24,26]],[[5,8],[17,19],[33,37]],[[1,2],[12,15],[28,30]],[[6,7],[14,18],[40,43]]], st={busy:{},som:{},asks:[]};
   rooms.forEach((r,i)=>st.busy[r.id]=spans[i%4].flatMap(([a,b])=>nights(add(today,a),add(today,b+1))));
-  [[1,10,13],[0,14,16]].forEach(([i,a,b],n)=>{const r=rooms[i%rooms.length]; st.asks.push({id:"misol"+n,room:r.id,in:add(today,a),out:add(today,b),guests:Math.min(2,r.sleeps),usd:r.usd*(b-a),at:0,state:"new"})});
+  [[1,10,13],[0,14,16]].forEach(([i,a,b],n)=>{const r=rooms[i%rooms.length]; st.asks.push({id:"misol"+n,room:r.id,in:add(today,a),out:add(today,b),guests:Math.min(2,r.sleeps),som:r.som*(b-a),at:0,state:"new"})});
   return st;
 }
 const demoSave=(name,st)=>localStorage.setItem(demoKey(name),JSON.stringify(st));
@@ -1125,7 +1130,7 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const day=s=>new Date(s+"T12:00");
 const TODAY=iso(new Date()), two=matchMedia("(min-width:640px)");
 const trip={in:null,out:null}, wish={in:null,out:null}; let lost=false;   // wish: mehmon bosgan kunlar. Xona o'sha kunlari band bo'lsa, trip bo'shaydi, boshqa xonada qaytadi
-let state={busy:{},usd:{},asks:[]}, view=TODAY.slice(0,8)+"01", focusDay=TODAY;
+let state={busy:{},som:{},asks:[]}, view=TODAY.slice(0,8)+"01", focusDay=TODAY;
 const shift=(m,n)=>{const d=day(m);d.setMonth(d.getMonth()+n,1);return iso(d)};
 
 /* Oxirgi kecha bo'sh bo'lsa, ketadigan kunning o'zi band bo'lishi mumkin: kunduzi xona bo'shaydi */
@@ -1167,11 +1172,11 @@ two.addEventListener("change",()=>drawCal());
 
 /* ---------- Xona tanlash va xabar ---------- */
 let room=HOUSE.rooms[0], message="", party=2;   // party: mehmon tanlagan son, kichik xonani ko'rib qaytganda ham saqlanadi
-const uzs=usd=>T.uzs(Math.round(usd*HOUSE.uzsPerUsd/1000)*1000);
+const big=s=>s.replace(/(\D+)$/,"<small>$1</small>");   // katta narxda pul birligi kichikroq
 const thumb=r=>r.photos?.length?`<img src="${r.photos[0]}" alt="" width="1200" height="800" loading="lazy" fetchpriority="low" decoding="async">`:vignette(r);
-const options=L=>`<div class="opts${HOUSE.rooms.length>4?" dense":""}">${L.map(r=>`<label class="opt" style="--mine:${r.color};--on-mine:${r.on}"><input type="radio" name="room" value="${r.id}"><span class="opt-pic">${thumb(r)}<i></i><em>${T.full}</em></span><b>${nm(r)}</b><span class="fit">${T.fits(r.sleeps)}</span>$${r.usd}</label>`).join("")}</div>`, lastOn={};   // lastOn: har qavatda oxirgi ko'rilgan xona
+const options=L=>`<div class="opts${HOUSE.rooms.length>4?" dense":""}">${L.map(r=>`<label class="opt" style="--mine:${r.color};--on-mine:${r.on}"><input type="radio" name="room" value="${r.id}"><span class="opt-pic">${thumb(r)}<i></i><em>${T.full}</em></span><b>${nm(r)}</b><span class="fit">${T.fits(r.sleeps)}</span>${T.som(r.som)}</label>`).join("")}</div>`, lastOn={};   // lastOn: har qavatda oxirgi ko'rilgan xona
 /* Qo'shimcha xizmatlar va mehmonlar bahosi */
-const extra=new Set, extras=HOUSE.extras||[], perText=(x,S)=>pick(PER[x.per]||x.per,S).replace("#",x.usd);
+const extra=new Set, extras=HOUSE.extras||[], perText=(x,S)=>pick(PER[x.per]||x.per,S).replace("#",S.som(x.som));
 function sayExtras(){
   $("extras").hidden=!extras.length;
   $("fExtras").innerHTML=extras.map(x=>`<label class="extra"><input type="checkbox" value="${x.id}"${extra.has(x.id)?" checked":""}><span>${pick(x.name)}</span><span>${perText(x,T)}</span></label>`).join("");
@@ -1202,8 +1207,8 @@ function select(id,open=true){
   $("pName").textContent=$("bName").textContent=T.room(nm(room));
   $("pDesc").textContent=`${kind(room)}${level(room)}. ${T.beds(room)}, ${room.m2+NB+T.sq}, ${pick(VIEW[room.view||"yard"]||room.view)}.`;
   $("chatName").textContent=HOUSE.name; $("chatArt").innerHTML=`<svg viewBox="-60 -60 120 120" aria-hidden="true">${flower(0,0,50,room.fruit||room.id,room.color)}</svg>`;
-  $("pUsd").textContent="$"+room.usd; $("pUzs").textContent=uzs(room.usd);
-  $("bCost").textContent=up(T.night(room.usd));
+  $("pSom").innerHTML=big(T.som(room.som));
+  $("bCost").textContent=up(T.night(room.som));
   document.querySelector(`#fRoom input[value="${id}"]`).checked=true;
   const keep=Math.min(party,room.sleeps);
   $("fGuests").innerHTML=Array.from({length:room.sleeps},(_,i)=>`<option>${i+1}</option>`).join(""); $("fGuests").value=keep;
@@ -1214,15 +1219,15 @@ function select(id,open=true){
 function fit(){ lost=!!wish.in&&taken(state,room.id,wish.in,wish.out||add(wish.in,1)); Object.assign(trip,lost?{in:null,out:null}:wish) }
 function compose(){
   const n=trip.out?Math.round((day(trip.out)-day(trip.in))/864e5):0;
-  const ask=S=>S.ask({name:nm(room,S), house:HOUSE.name, nights:n, guests:+$("fGuests").value, sum:room.usd*n, from:trip.in&&day(trip.in), a:n&&S.date(day(trip.in)), b:n&&S.date(day(trip.out))})+also(S);
+  const ask=S=>S.ask({name:nm(room,S), house:HOUSE.name, nights:n, guests:+$("fGuests").value, sum:room.som*n, from:trip.in&&day(trip.in), a:n&&S.date(day(trip.in)), b:n&&S.date(day(trip.out))})+also(S);
   /* Mehmon o'z tilida yozadi, egasi tagidagi o'zbekchasini o'qiydi */
   const mine=T.hello+ask(T), host=T.i?"\n\nOʻzbekcha:\n"+ask(SAY.uz):"";
   if(message&&message!==mine+host) nudge($("msg"),{opacity:.55,transform:"scale(.98)"},160);
   message=mine+host; $("msg").textContent=mine;
   if(host){const s=document.createElement("span"); s.lang="uz"; s.textContent=host; $("msg").append(s)}
-  $("sumText").textContent=n?T.total(n,room.usd):T.noTotal(room.usd);
-  const usd=n?"$"+room.usd*n:""; if(usd&&usd!==$("sumUsd").textContent) nudge($("sumUsd"),{opacity:0,transform:"scale(.95)"});
-  $("sumUsd").textContent=usd;
+  $("sumText").textContent=n?T.total(n,room.som):T.noTotal(room.som);
+  const som=n?T.som(room.som*n):""; if(som&&som!==$("sumSom").textContent) nudge($("sumSom"),{opacity:0,transform:"scale(.95)"});
+  $("sumSom").innerHTML=big(som);
   const wa="https://wa.me/"+HOUSE.whatsapp+"?text="+encodeURIComponent(message);
   $("waMain").href=wa;
   const b=$("bBtn"); b.textContent=n?"WhatsApp":T.pick; b.className="btn "+(n?"wa":"lamp"); b.href=n?wa:"#dates";
@@ -1242,9 +1247,9 @@ $("fRoom").addEventListener("change",e=>select(e.target.value));
 $("fExtras").addEventListener("change",e=>{extra[e.target.checked?"add":"delete"](e.target.value);compose()});
 $("fGuests").addEventListener("change",e=>{party=+e.target.value;compose()});
 /* ---------- Band kunlar va so'rovlar ---------- */
-const DEMO=HOUSE.panel==="namuna"; HOUSE.rooms.forEach(r=>r.base=r.usd);
+const DEMO=HOUSE.panel==="namuna"; HOUSE.rooms.forEach(r=>r.base=r.som);
 function use(s){
-  state=s; let moved=false; HOUSE.rooms.forEach(r=>{const u=s.usd[r.id]??r.base; if(u!==r.usd){r.usd=u;moved=true}});
+  state=s; let moved=false; HOUSE.rooms.forEach(r=>{const u=s.som[r.id]??r.base; if(u!==r.som){r.som=u;moved=true}});
   if(moved){sayRails();sayRooms();select(room.id,false)} else {fit();drawCal();compose()}
 }
 async function readState(){

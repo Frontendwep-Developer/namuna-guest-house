@@ -30,11 +30,13 @@
   /* Uy chizmasi: kechki loy devorlar va yoritilgan xona */
   --roof:#c4a48c; --roof-in:#a98a77; --wall-l:#9b796b; --wall-r:#755a61; --base:#5b4a5c;
   --yard:#b89b84; --yard-line:#a2856f; --wood:#7a4f2c; --wood-dk:#5a3820; --wood-lt:#b17f4c;
+  --sunset-a:#33306a; --sunset-b:#9c4f5e; --sun:#ff9a5c; --star:#fff6dc;   /* ochilishdagi quyosh botishi */
   --lit-l:#fde8bd; --lit-r:#f4d49b; --lit-floor:#d79d5b; --lit-top:#fff3d6;
   --water:#3f9db8; --water-lt:#8fd0dd;
   /* Tanlangan xona rangi (skript almashtiradi) */
   --c:#d9b310; --c-soft:#f4eabd; --on:#1b2440;
   /* O'lchamlar */
+  --out:cubic-bezier(.23,1,.32,1);   /* harakat egri chizig'i */
   --r:10px; --gap:1.25rem; --sec:clamp(4rem,7vw,6rem); --pic:17.5rem; --soz:8.75rem;
   --body:"Alegreya Sans","Vaqt S","Vaqt R","Vaqt A",system-ui,sans-serif;
   --head:"Alegreya","Vaqt G",Georgia,serif;
@@ -59,7 +61,7 @@ section{padding-top:var(--sec)}
 .intro-p{margin-top:.9rem;font-size:1.25rem;line-height:1.45}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:.6rem 1.5rem;border-radius:var(--r);border:0;font-weight:700;font-size:1.15rem;line-height:1.2;text-decoration:none;text-align:center;transition:background .15s,transform .15s}
-.btn:active{transform:translateY(1px)}
+.btn:active{transform:scale(.97)}
 .btn.lamp{background:var(--lamp);color:var(--ink)}
 .btn.lamp:hover{background:var(--lamp-hot)}
 .btn.wa{background:var(--wa);color:var(--wa-ink)}
@@ -159,7 +161,7 @@ main section.on{display:block}
 .prices span span{display:block;font-weight:400;font-size:1rem;color:var(--soft)}
 .prices .why{color:var(--error);font-weight:700}
 .cash{display:flex;align-items:center;gap:.4rem;font-size:1.3rem}
-.cash input{width:6rem;min-height:3.1rem;border:2px solid #7f8bab;border-radius:var(--r);padding:.3rem .7rem;font:700 1.3rem/1 var(--body);color:var(--ink);background:var(--paper);text-align:right}
+.cash input{width:8rem;min-height:3.1rem;border:2px solid #7f8bab;border-radius:var(--r);padding:.3rem .7rem;font:700 1.3rem/1 var(--body);font-variant-numeric:lining-nums;color:var(--ink);background:var(--paper);text-align:right}
 .cash input:hover{border-color:var(--lapis)}
 .cash input[aria-invalid=true]{border-color:var(--error)}
 .prices .btn{width:100%;margin-top:1.1rem}
@@ -212,7 +214,7 @@ main section.on{display:block}
     </section>
     <section id="priceBox">
       <h2>Narxlar</h2>
-      <p class="tip">Bir kechaga, dollarda.</p>
+      <p class="tip">Bir kechaga, soʻmda.</p>
       <form class="prices" id="prices" novalidate></form>
     </section>
   </div>
@@ -224,15 +226,15 @@ main section.on{display:block}
   <button type="button" data-box="priceBox" aria-pressed="false">Narxlar</button>
 </nav>
 <script>
-const UY={"name":"Namuna Guest House","panel":"namuna","rooms":[{"id":"behi","name":"Behi","sleeps":2,"usd":32,"color":"#d9b310","on":"#1b2440","photo":"suratlar/behi.webp"},{"id":"anor","name":"Anor","sleeps":4,"usd":48,"color":"#b5203a","on":"#ffffff","photo":"suratlar/anor.webp"},{"id":"tut","name":"Tut","sleeps":2,"usd":34,"color":"#5a3a94","on":"#ffffff","photo":"suratlar/tut.webp"},{"id":"orik","name":"Oʻrik","sleeps":1,"usd":22,"color":"#ec7f35","on":"#1b2440","photo":"suratlar/orik.webp"}]};
+const UY={"name":"Namuna Guest House","panel":"namuna","rooms":[{"id":"behi","name":"Behi","sleeps":2,"som":390000,"color":"#d9b310","on":"#1b2440","photo":"suratlar/behi.webp"},{"id":"anor","name":"Anor","sleeps":4,"som":585000,"color":"#b5203a","on":"#ffffff","photo":"suratlar/anor.webp"},{"id":"tut","name":"Tut","sleeps":2,"som":415000,"color":"#5a3a94","on":"#ffffff","photo":"suratlar/tut.webp"},{"id":"orik","name":"Oʻrik","sleeps":1,"som":270000,"color":"#ec7f35","on":"#1b2440","photo":"suratlar/orik.webp"}]};
 /* [holat: band kechalar, narxlar va so'rovlar. Sahifa, egasi paneli va server shu bitta koddan foydalanadi, uy-yasa.mjs ko'chiradi.
-   busy {xona:["2027-01-04",...]} shu kechasi xona band, ketadigan kun ochiq.  usd {xona:narx}.  asks so'rovlar, state: new, yes, no */
+   busy {xona:["2027-01-04",...]} shu kechasi xona band, ketadigan kun ochiq.  som {xona:narx}.  asks so'rovlar, state: new, yes, no */
 const add=(s,n)=>{const d=new Date(s+"T12:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const isDay=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+"T12:00Z"))&&add(s,0)===s;
 const nights=(a,b)=>{const L=[]; for(let s=a;s<b&&L.length<400;s=add(s,1)) L.push(s); return L};
 const taken=(st,id,a,b)=>nights(a,b).some(s=>st.busy[id]?.includes(s));
 /* Eskirgan kechalar va bir oy oldin tugagan so'rovlar o'chadi */
-const prune=(st,today)=>({busy:Object.fromEntries(Object.entries(st.busy).map(([k,v])=>[k,v.filter(s=>s>=add(today,-1))])),usd:st.usd,asks:st.asks.filter(q=>q.out>=add(today,-30))});
+const prune=(st,today)=>({busy:Object.fromEntries(Object.entries(st.busy).map(([k,v])=>[k,v.filter(s=>s>=add(today,-1))])),som:st.som,asks:st.asks.filter(q=>q.out>=add(today,-30))});
 /* Bitta o'zgarish. Yangi holatni qaytaradi, bo'lmasa sababini aytib to'xtaydi: xato, band, kop */
 function change(old,op,rooms,today){
   const st=structuredClone(prune(old,today)), stop=why=>{throw Error(why)}, r=rooms.find(x=>x.id===op.room);
@@ -242,13 +244,13 @@ function change(old,op,rooms,today){
     if(taken(st,r.id,op.in,op.out)) stop("band");
     const open=st.asks.filter(q=>q.state==="new"); if(open.some(q=>["room","in","out","guests"].every(k=>q[k]===op[k]))) return st;
     if(open.length>=60) stop("kop");
-    st.asks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),room:r.id,in:op.in,out:op.out,guests:op.guests,usd:(st.usd[r.id]??r.usd)*nights(op.in,op.out).length,at:Date.now(),state:"new"});
+    st.asks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),room:r.id,in:op.in,out:op.out,guests:op.guests,som:(st.som[r.id]??r.som)*nights(op.in,op.out).length,at:Date.now(),state:"new"});
   } else if(op.op==="night"){
     if(!r||!isDay(op.night)||op.night<today||op.night>add(today,730)) stop("xato");
     (op.on?shut:free)(r.id,[op.night]);
   } else if(op.op==="price"){
-    const L=Object.entries(op.usd||{}); if(!L.length||L.some(([id,n])=>!rooms.some(x=>x.id===id)||!Number.isInteger(n)||n<1||n>2000)) stop("xato");
-    Object.assign(st.usd,op.usd);
+    const L=Object.entries(op.som||{}); if(!L.length||L.some(([id,n])=>!rooms.some(x=>x.id===id)||!Number.isInteger(n)||n<1e4||n>2e7)) stop("xato");
+    Object.assign(st.som,op.som);
   } else if(op.op==="answer"){
     const q=st.asks.find(x=>x.id===op.id); if(!q||!["new","yes","no"].includes(op.to)) stop("xato"); if(q.state===op.to) return st;
     const L=nights(q.in,q.out); if(op.to==="yes"){ if(taken(st,q.room,q.in,q.out)) stop("band"); shut(q.room,L) } else if(q.state==="yes") free(q.room,L);
@@ -260,10 +262,10 @@ function change(old,op,rooms,today){
 /* [namuna: server yo'q, hammasi shu brauzerda. Boshida misol uchun band kunlar va ikkita so'rov turadi */
 const demoKey=name=>"uy:"+name;
 function demoState(name,rooms,today){
-  try{const s=JSON.parse(localStorage.getItem(demoKey(name))); if(s?.busy&&s.usd&&s.asks) return prune(s,today)}catch{}
-  const spans=[[[2,3],[9,12],[24,26]],[[5,8],[17,19],[33,37]],[[1,2],[12,15],[28,30]],[[6,7],[14,18],[40,43]]], st={busy:{},usd:{},asks:[]};
+  try{const s=JSON.parse(localStorage.getItem(demoKey(name))); if(s?.busy&&s.som&&s.asks) return prune(s,today)}catch{}
+  const spans=[[[2,3],[9,12],[24,26]],[[5,8],[17,19],[33,37]],[[1,2],[12,15],[28,30]],[[6,7],[14,18],[40,43]]], st={busy:{},som:{},asks:[]};
   rooms.forEach((r,i)=>st.busy[r.id]=spans[i%4].flatMap(([a,b])=>nights(add(today,a),add(today,b+1))));
-  [[1,10,13],[0,14,16]].forEach(([i,a,b],n)=>{const r=rooms[i%rooms.length]; st.asks.push({id:"misol"+n,room:r.id,in:add(today,a),out:add(today,b),guests:Math.min(2,r.sleeps),usd:r.usd*(b-a),at:0,state:"new"})});
+  [[1,10,13],[0,14,16]].forEach(([i,a,b],n)=>{const r=rooms[i%rooms.length]; st.asks.push({id:"misol"+n,room:r.id,in:add(today,a),out:add(today,b),guests:Math.min(2,r.sleeps),som:r.som*(b-a),at:0,state:"new"})});
   return st;
 }
 const demoSave=(name,st)=>localStorage.setItem(demoKey(name),JSON.stringify(st));
@@ -274,8 +276,9 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, to
 const dm=s=>+s.slice(8)+"-"+M[+s.slice(5,7)-1], range=(a,b)=>`${dm(a)}dan ${dm(b)}gacha`;
 const shift=(m,n)=>{const d=new Date(m+"T12:00Z");d.setUTCMonth(d.getUTCMonth()+n,1);return d.toISOString().slice(0,10)};
 const face=r=>r.photo?`<img src="${r.photo}" alt="" width="1200" height="800" loading="lazy" decoding="async">`:"";
-const price=r=>st.usd[r.id]??r.usd;
-let st={busy:{},usd:{},asks:[]}, room=UY.rooms[0], view=shift(add(today(),6),0), spot=today(), timer;   // oy tugashiga bir hafta qolmagan bo'lsa, keyingi oydan boshlanadi
+const price=r=>st.som[r.id]??r.som, NB="\u00a0", num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,NB), som=n=>num(n)+NB+"soʻm";
+const LOW=1e4, HIGH=2e7, typed=i=>{const v=i.value.replace(/\s/g,""); return /^\d+$/.test(v)?+v:NaN};   // egasi 390000 yoki 390 000 deb yozishi mumkin
+let st={busy:{},som:{},asks:[]}, room=UY.rooms[0], view=shift(add(today(),6),0), spot=today(), timer;   // oy tugashiga bir hafta qolmagan bo'lsa, keyingi oydan boshlanadi
 
 function say(t,bad){ clearTimeout(timer); $("say").className=bad?"bad":""; $("say").textContent=t; timer=setTimeout(()=>$("say").textContent="",bad?9000:4000) }
 
@@ -286,7 +289,7 @@ function when(q){
 }
 function askItem(q){
   const r=byId(q.room), n=nights(q.in,q.out).length; if(!r) return "";
-  const head=`<li style="--mine:${r.color}" data-id="${q.id}"><span class="face">${face(r)}</span><div><strong><span>${r.name}</span><span>$${q.usd}</span></strong>${range(q.in,q.out)}, ${n}&nbsp;kecha, ${q.guests}&nbsp;kishi</div>`;
+  const head=`<li style="--mine:${r.color}" data-id="${q.id}"><span class="face">${face(r)}</span><div><strong><span>${r.name}</span><span>${som(q.som)}</span></strong>${range(q.in,q.out)}, ${n}&nbsp;kecha, ${q.guests}&nbsp;kishi</div>`;
   if(q.state!=="new") return head+`<p class="res ${q.state}">${q.state==="yes"?"Qabul qilindi, kunlar yopildi":"Rad etildi"}</p><button type="button" class="undo" data-to="new">Bekor qilish</button></li>`;
   const full=taken(st,q.room,q.in,q.out);
   return head+`<p class="when">${when(q)}</p>${full?`<p class="clash">Bu kunlarning hammasi yoki bir qismi allaqachon band.</p>`:""}<div class="do"><button type="button" class="btn lamp" data-to="yes"${full?" disabled":""}>Qabul qilish</button><button type="button" class="btn line" data-to="no">Rad etish</button></div></li>`;
@@ -331,14 +334,16 @@ $("next").addEventListener("click",()=>{view=shift(view,1);drawCal()});
 /* ---------- Narxlar ---------- */
 function drawPrices(){
   if($("prices").dataset.dirty) return;   // egasi yozayotganda ustidan yozilmasin
-  $("prices").innerHTML=UY.rooms.map(r=>`<label><span>${r.name}<span>Saytda hozir $${price(r)}</span></span><span class="cash">$<input name="${r.id}" inputmode="numeric" autocomplete="off" maxlength="4" value="${price(r)}"></span></label>`).join("")+`<button class="btn lamp" disabled>Narxlarni saqlash</button>`;
+  $("prices").innerHTML=UY.rooms.map(r=>`<label><span>${r.name}<span>Saytda hozir ${som(price(r))}</span></span><span class="cash"><input name="${r.id}" inputmode="numeric" autocomplete="off" maxlength="12" value="${num(price(r))}">soʻm</span></label>`).join("")+`<button class="btn lamp" disabled>Narxlarni saqlash</button>`;
 }
-const changed=()=>Object.fromEntries([...$("prices").querySelectorAll("input")].filter(i=>i.value.trim()!==String(price(byId(i.name)))).map(i=>[i.name,/^\d+$/.test(i.value.trim())?+i.value:NaN]));
-$("prices").addEventListener("input",e=>{if(e.target.hasAttribute("aria-invalid")){e.target.removeAttribute("aria-invalid"); const w=e.target.closest("label").querySelector("span span"); w.className=""; w.textContent=`Saytda hozir $${price(byId(e.target.name))}`} const any=Object.keys(changed()).length>0; any?$("prices").dataset.dirty=1:delete $("prices").dataset.dirty; $("prices").querySelector("button").disabled=!any});
+const changed=()=>Object.fromEntries([...$("prices").querySelectorAll("input")].filter(i=>typed(i)!==price(byId(i.name))).map(i=>[i.name,typed(i)]));
+/* Yozib bo'lgach, raqam 390 000 ko'rinishiga keladi */
+$("prices").addEventListener("change",e=>{const v=typed(e.target); if(v>=LOW) e.target.value=num(v)});
+$("prices").addEventListener("input",e=>{if(e.target.hasAttribute("aria-invalid")){e.target.removeAttribute("aria-invalid"); const w=e.target.closest("label").querySelector("span span"); w.className=""; w.textContent="Saytda hozir "+som(price(byId(e.target.name)))} const any=Object.keys(changed()).length>0; any?$("prices").dataset.dirty=1:delete $("prices").dataset.dirty; $("prices").querySelector("button").disabled=!any});
 $("prices").addEventListener("submit",e=>{
-  e.preventDefault(); const usd=changed(), bad=Object.keys(usd).filter(k=>!(usd[k]>=1&&usd[k]<=2000)); if(!Object.keys(usd).length) return;
-  if(bad.length){ bad.forEach(k=>{const i=e.target.elements[k], w=i.closest("label").querySelector("span span"); i.setAttribute("aria-invalid",true); w.className="why"; w.textContent="1 dan 2000 gacha butun son yozing"}); return e.target.elements[bad[0]].focus() }
-  delete $("prices").dataset.dirty; act({op:"price",usd},"Narxlar saqlandi. Saytda ham yangilandi.");
+  e.preventDefault(); const next=changed(), bad=Object.keys(next).filter(k=>!(next[k]>=LOW&&next[k]<=HIGH)); if(!Object.keys(next).length) return;
+  if(bad.length){ bad.forEach(k=>{const i=e.target.elements[k], w=i.closest("label").querySelector("span span"); i.setAttribute("aria-invalid",true); w.className="why"; w.textContent=next[k]>=10&&next[k]<LOW?`Toʻliq yozing: ${num(next[k]*1000)}`:`${num(LOW)} dan ${num(HIGH)} gacha yozing`}); return e.target.elements[bad[0]].focus() }
+  delete $("prices").dataset.dirty; act({op:"price",som:next},"Narxlar saqlandi. Saytda ham yangilandi.");
 });
 
 /* ---------- Saqlash ---------- */
