@@ -102,7 +102,8 @@ section{padding-top:var(--sec)}
 .opt-pic img,.opt-pic>svg{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .opt-pic i{position:absolute;right:.4rem;top:.4rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--mine);display:none}
 .opt-pic i::after{content:"";position:absolute;left:36%;top:19%;width:28%;height:48%;border:solid var(--on-mine);border-width:0 3px 3px 0;transform:rotate(45deg)}
-.opt b{display:block;margin-top:.55rem}
+.opt b,.opt .fit{display:block}
+.opt b{margin-top:.55rem}
 .opt:hover .opt-pic{outline-color:var(--line)}
 .opt input:checked~.opt-pic{outline-color:var(--mine)}
 .opt input:checked~.opt-pic i{display:block}
@@ -196,7 +197,7 @@ main section.on{display:block}
   <div class="wrap" id="app" hidden>
     <section id="askBox" class="on">
       <h2>Soʻrovlar<span class="num"></span></h2>
-      <p class="tip">Mehmonning ismi va raqami WhatsApp xabarida. Avval oʻsha yerda javob yozing, keyin shu yerda belgilang.</p>
+      <p class="tip">Mehmonning ismi, raqami va qoʻshimcha soʻrovlari WhatsApp xabarida. Avval oʻsha yerda javob yozing, keyin shu yerda belgilang.</p>
       <div id="asks"></div>
     </section>
     <section id="calBox">
