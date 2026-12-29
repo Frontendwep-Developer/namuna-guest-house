@@ -106,7 +106,7 @@ body.notes .note{display:block}
 .hero::before,.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 .hero::before{background:linear-gradient(var(--sunset-a),var(--sunset-b) 85%);opacity:0;animation:sunset 2.4s ease-in-out backwards}
 .hero::after{background:radial-gradient(1.3px 1.3px at 7% 16%,var(--star) 60%,transparent),radial-gradient(1px 1px at 19% 52%,var(--star) 60%,transparent),radial-gradient(1.6px 1.6px at 33% 9%,var(--star) 60%,transparent),radial-gradient(1px 1px at 44% 38%,var(--star) 60%,transparent),radial-gradient(1.2px 1.2px at 58% 21%,var(--star) 60%,transparent),radial-gradient(1px 1px at 69% 64%,var(--star) 60%,transparent),radial-gradient(1.7px 1.7px at 81% 12%,var(--star) 60%,transparent),radial-gradient(1.1px 1.1px at 92% 43%,var(--star) 60%,transparent);background-size:470px 330px;-webkit-mask:linear-gradient(#000 15%,transparent 72%);mask:linear-gradient(#000 15%,transparent 72%);opacity:.8;animation:lit 1.6s 1.3s ease-out backwards}
-@media (max-width:599px){.hero::after{left:72%;background-size:235px 165px}}   /* telefonda yulduzlar yozuv ustiga tushmasin */
+@media (max-width:999px){.hero::after{left:72%;top:3.5rem;background-size:235px 165px}}   /* telefon va planshetda yulduzlar yozuv ustiga tushmasin */
 @keyframes sunset{from,18%{opacity:1}}
 .langs{width:min(1240px,100% - 2rem);margin-inline:auto;padding-top:.5rem;display:flex;gap:1.35rem}
 .langs button{border:0;background:none;color:inherit;min-height:2.75rem;padding:0;font-size:1.05rem;text-underline-offset:6px}
@@ -186,6 +186,14 @@ body.notes .note{display:block}
 .picked .cost small{font-size:.55em}
 @media (min-width:761px){.picked .cost span{display:block;margin-top:.3rem}}   /* qatorlar soni shriftga bog'liq bo'lmasin, sahifa sakramaydi */
 .picked .btn{margin-top:1.25rem}
+/* Tanlangan xonaning surati: chizmadagi xonadan chiqib, shu joyga o'tiradi. Xona ochilguncha chirog'i o'chiq turadi */
+.shot{position:relative;aspect-ratio:16/9;border-radius:var(--r);margin-bottom:1rem}
+.shot>img,.shot>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;transition:opacity .2s}
+.shot.wait>img,.shot.wait>svg{opacity:.25}
+.shot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--night);opacity:.6;transition:opacity .6s .15s;pointer-events:none}
+.shot.on::after{opacity:0}
+.shot em{position:absolute;left:.5rem;bottom:.5rem;display:none;border-radius:999px;padding:.05rem .6rem .1rem;background:var(--paper);color:var(--ink);font-style:normal;font-size:.95rem}
+.shot img~em{display:block}
 
 .head{display:grid;gap:.9rem}
 .head .intro-p{margin:0}
@@ -194,7 +202,7 @@ body.notes .note{display:block}
 .rail{list-style:none;margin:2.5rem 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2.75rem}
 .rail li{cursor:pointer}
 .pics{height:var(--pic);display:flex;gap:.5rem;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r)}
-.pics,.opt-pic{background:radial-gradient(60% 70% at 50% 55%,color-mix(in srgb,var(--lamp) 22%,var(--lapis)),var(--lapis) 60%,var(--night))}
+.pics,.opt-pic,.shot{background:radial-gradient(60% 70% at 50% 55%,color-mix(in srgb,var(--lamp) 22%,var(--lapis)),var(--lapis) 60%,var(--night))}
 .pics img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;background:var(--pale)}
 .pics.many img{flex-basis:88%}
 .pics>svg{width:100%;height:100%;padding:1.25rem 0 2.5rem;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -353,6 +361,7 @@ footer p{margin-top:.4rem}
   .picked .cost{font-size:1.1rem;margin-top:.35rem}
   .picked .cost b{font-size:2rem;color:var(--lamp)}
   .picked .btn{width:100%;margin-top:.75rem}
+  .shot{margin-inline:-1rem;border-radius:0}
   .pics{margin-inline:-1rem;border-radius:0}
   .cloth{padding-left:0}
 }
@@ -364,8 +373,12 @@ footer p{margin-top:.4rem}
   .langs{justify-content:flex-end}
   .house{margin-inline:0}
   .hero .wrap{grid-template-columns:1fr 1fr;column-gap:2.5rem}
-  .house{grid-column:1/-1;grid-row:2}
-  .picked{margin-top:0;align-self:end}
+  .intro,.house{grid-column:1/-1}
+  .house{grid-row:2}
+  .lead{max-width:24em}
+  .picked{grid-column:1/-1;grid-row:3;margin-top:1.5rem;display:flex;gap:2.5rem;align-items:center}
+  .picked>*{flex:1 1 0;min-width:0}
+  .shot{margin:0}
   .floors{position:absolute;z-index:2;left:0;top:0;margin:0;grid-template-columns:auto}
   .floors button:first-child{border-radius:var(--r) var(--r) 0 0}
   .floors button:last-child{border-radius:0 0 var(--r) var(--r);margin:-2px 0 0}
@@ -395,7 +408,14 @@ footer p{margin-top:.4rem}
   footer{padding-bottom:3rem}
   .hero .wrap{grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:1.5rem;padding:1.75rem 0 3rem;align-items:start}
   .house{grid-column:2;grid-row:1/3;margin:0 -3rem 0 0}
-  .picked{grid-column:1;grid-row:2;margin-top:2.5rem;align-self:start}
+  .hero h1{font-size:clamp(3.2rem,5.2vw,4.8rem)}
+  .intro{grid-column:1}
+  .lead{max-width:15em}
+  .picked{grid-column:1;grid-row:2;margin-top:1.75rem;align-self:start;display:block}
+  .shot{aspect-ratio:2/1;margin-bottom:1rem}
+  .buy{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem 1rem;margin-top:.8rem}
+  .buy .cost,.buy .btn{margin-top:0}
+  .buy .btn{padding-inline:1.25rem}
   .head{grid-template-columns:7fr 5fr;column-gap:4rem;align-items:end}
   .cloth .txt{padding-top:1.1rem}
   .incl{font:500 1.55rem/1.4 var(--head);max-width:54ch}
@@ -435,14 +455,19 @@ footer p{margin-top:.4rem}
     <div class="floors" id="floors" role="group" hidden></div>
     <div class="stage" id="stage" style="aspect-ratio:784.1/546"></div>
     <figcaption data-t="caption">Tap a room to look inside. Our family lives in the low wing by the street door.</figcaption>
-    <div class="note" lang="uz"><b>Egasi uchun</b>Bu sizning hovlingiz boʻladi: xonalar, daraxt va hovuz oʻz joyida chiziladi. Mehmon xonani bosadi, ichi, narxi va joyi darrov koʻrinadi.</div>
+    <div class="note" lang="uz"><b>Egasi uchun</b>Bu sizning hovlingiz boʻladi: xonalar, daraxt va hovuz oʻz joyida chiziladi. Mehmon xonani bosadi: chizmada ichi ochiladi, yonida oʻsha xonaning haqiqiy surati va narxi chiqadi.</div>
   </figure>
 
-  <div class="picked" aria-live="polite">
-    <h2 id="pName"></h2>
-    <p id="pDesc"></p>
-    <p class="cost"><b id="pSom"></b> <span data-t="night">a night with breakfast</span></p>
-    <a class="btn lamp" href="#dates" data-t="pick">Choose your dates</a>
+  <div class="picked">
+    <div class="shot" id="shot"></div>
+    <div class="about" aria-live="polite">
+      <h2 id="pName"></h2>
+      <p id="pDesc"></p>
+      <div class="buy">
+        <p class="cost"><b id="pSom"></b> <span data-t="night">a night with breakfast</span></p>
+        <a class="btn lamp" href="#dates" data-t="pick">Choose your dates</a>
+      </div>
+    </div>
   </div>
 </div></header>
 
@@ -676,7 +701,7 @@ const SAY = {
       fits:q=>q+" kishilik",
       beds:r=>beds(r,c=>c.map(([k,q])=>n[q]+(k==="d"?" ikki":" bir")+" kishilik").join(" va ")+" karavot"),
       also:"Yana kerak", score:x=>`${x.site}’da <b>${x.of} dan ${x.n}</b> baho, ${x.count} ta sharh (${x.when.toLowerCase()}).`, reviews:"Sharhlarni oʻqish",
-      made:"Xona suratlari sunʼiy intellektda yaratilgan.",
+      made:"Xona suratlari sunʼiy intellektda yaratilgan.", ai:"Sunʼiy intellekt surati",
       floor:{1:"1-qavat",2:"2-qavat"}, rooms:q=>q+" ta xona", som, night:u=>"kechasi "+som(u), walk:q=>q?q+" daqiqa":"Yoʻl shu yerdan",
       hint:[()=>"Keladigan kuningizni bosing.",()=>"Endi ketadigan kuningizni bosing.",(a,b)=>`${dm(a)}dan ${dm(b)}gacha. Qayta tanlash uchun boshqa kunni bosing.`],
       total:(q,u)=>`${q} kecha, kechasi ${som(u)}dan`, noTotal:u=>`Kechasi ${som(u)}. Jami narxni koʻrish uchun ikkala kunni tanlang.`,
@@ -695,7 +720,7 @@ const SAY = {
       fits:q=>q===1?"для 1 гостя":"до "+q+" гостей",
       beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" двуспальн":" односпальн")+(q===1?"ая":q<5?"ые":"ых")).join(" и ")+(z===1?" кровать":z<5?" кровати":" кроватей")),
       also:"Также нужны", score:x=>`<b>${x.n} из ${x.of}</b> на ${x.site}, ${ru(x.count,"отзыв","отзыва","отзывов")}, ${x.when.toLowerCase()}.`, reviews:"Читать отзывы",
-      made:"Фотографии номеров созданы искусственным интеллектом.",
+      made:"Фотографии номеров созданы искусственным интеллектом.", ai:"Создано ИИ",
       floor:{1:"Первый этаж",2:"Второй этаж"}, rooms:q=>ru(q,"номер","номера","номеров"), som, night:u=>som(u)+" за ночь", walk:q=>q?ru(q,"минута","минуты","минут"):"Начало пути",
       hint:[()=>"Нажмите на день заезда.",()=>"Теперь нажмите на день выезда.",(a,b)=>`С ${dm(a)} по ${dm(b)}. Чтобы выбрать заново, нажмите на другой день.`],
       total:(q,u)=>ru(q,"ночь","ночи","ночей")+" по "+som(u), noTotal:u=>`${som(u)} за ночь. Выберите оба дня, чтобы увидеть сумму.`,
@@ -714,7 +739,7 @@ const SAY = {
       fits:q=>"Sleeps "+q,
       beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" double":" single")).join(" and ")+(z===1?" bed":" beds")),
       also:"We would also like", score:x=>`<b>${x.n} out of ${x.of}</b> on ${x.site}, ${some(x.count,"review")}, ${x.when}.`, reviews:"Read the reviews",
-      made:"The room pictures were made with AI.",
+      made:"The room pictures were made with AI.", ai:"Made with AI",
       floor:{1:"Ground floor",2:"Upstairs"}, rooms:q=>some(q,"room"), som, night:u=>som(u)+" a night", walk:q=>q?some(q,"minute"):"You start here",
       hint:[()=>"Tap the day you arrive.",()=>"Now tap the day you leave.",(a,b)=>`${dm(a)} to ${dm(b)}. Tap a new day to start again.`],
       total:(q,u)=>some(q,"night")+" at "+som(u), noTotal:u=>`${som(u)} a night. Pick both days to see the total.`,
@@ -1193,8 +1218,29 @@ function blockers(r){
   const pts=dots(BED[r.id],zOf(r)+10);
   return PARTS.map(p=>p.id!==r.id&&!(p.up&&!zOf(r))&&pts.filter(q=>hides(p.box,q)).length>pts.length*(p.id?.55:.3));
 }
+/* Xonaning surati. Yuklanguncha oldingisi xiralashadi, yuklanmasa o'rniga xonaning chizmasi chiqadi */
+const painted=new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // avval matn va chizma chiqadi, surat ulardan keyin olinadi
+const shot=$("shot"); shot.hidden=!HOUSE.rooms.some(r=>r.photos?.length); if(HOUSE.aiPhotos) shot.innerHTML="<em></em>";
+async function showShot(r,fly){
+  const em=shot.querySelector("em"), alt=`${T.room(nm(r))}, ${T.beds(r).toLowerCase()}`; if(em) em.textContent=T.ai;
+  if(shot.hidden) return; if(shot.dataset.id===r.id){ const now=shot.querySelector("img:last-of-type"); if(now) now.alt=alt; return }
+  shot.dataset.id=r.id; const slow=setTimeout(()=>shot.classList.add("wait"),120);
+  await painted; let pic=new Image(1200,800); pic.alt=alt; pic.src=r.photos?.[0]||"";
+  try{await pic.decode()}catch{const t=document.createElement("template"); t.innerHTML=vignette(r); pic=t.content.firstElementChild}
+  clearTimeout(slow); if(shot.dataset.id!==r.id) return; shot.classList.remove("wait");
+  const old=shot.querySelectorAll("img,svg"), done=()=>old.forEach(e=>e.remove()); em?em.before(pic):shot.append(pic);
+  const a=document.querySelector(`.room[data-id="${r.id}"]`).getBoundingClientRect(), b=shot.getBoundingClientRect();
+  if(!live||!fly||a.bottom<0||a.top>innerHeight) return done();
+  const from=`translate(${a.x+a.width/2-b.x-b.width/2}px,${a.y+a.height/2-b.y-b.height/2}px) scale(.2)`;
+  pic.animate([{transform:from,opacity:0},{opacity:1,offset:.03},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.77,0,.175,1)"}).finished.then(done,done);
+}
+/* Telefonda surat chizma tagida turadi. Ekranga sig'may qolsa, ikkalasi birga ko'rinadigan qilib suriladi */
+function reveal(){
+  const a=$("stage").getBoundingClientRect(), b=shot.getBoundingClientRect();
+  if(b.top>=a.bottom&&b.bottom>innerHeight&&b.bottom-a.top<innerHeight) scrollBy(0,b.bottom-innerHeight+8);
+}
 function openRoom(id){
-  openId=id; const r=byId(id), veil=blockers(r); setFloor(floorOf(r));
+  openId=id; shot.classList.add("on"); const r=byId(id), veil=blockers(r); setFloor(floorOf(r));
   document.querySelectorAll(".room").forEach(g=>g.classList.toggle("open",g.dataset.id===id));
   document.querySelectorAll(".tag").forEach(t=>t.setAttribute("aria-pressed",t.dataset.id===id));
   NODES.forEach((g,i)=>g?.classList.toggle("veil",!!veil[i]));
@@ -1206,7 +1252,7 @@ function select(id,open=true){
   const st=document.documentElement.style; st.setProperty("--c",room.color); st.setProperty("--on",room.on); st.setProperty("--c-soft",light(room.color,.72));
   $("pName").textContent=$("bName").textContent=T.room(nm(room));
   $("pDesc").textContent=`${kind(room)}${level(room)}. ${T.beds(room)}, ${room.m2+NB+T.sq}, ${pick(VIEW[room.view||"yard"]||room.view)}.`;
-  $("chatName").textContent=HOUSE.name; $("chatArt").innerHTML=`<svg viewBox="-60 -60 120 120" aria-hidden="true">${flower(0,0,50,room.fruit||room.id,room.color)}</svg>`;
+  showShot(room,open); $("chatName").textContent=HOUSE.name; $("chatArt").innerHTML=`<svg viewBox="-60 -60 120 120" aria-hidden="true">${flower(0,0,50,room.fruit||room.id,room.color)}</svg>`;
   $("pSom").innerHTML=big(T.som(room.som));
   $("bCost").textContent=up(T.night(room.som));
   document.querySelector(`#fRoom input[value="${id}"]`).checked=true;
@@ -1237,7 +1283,7 @@ function compose(){
 }
 function after(t,cls=""){ $("after").className="after "+cls; $("after").textContent=t; }
 
-document.querySelectorAll(".tag,.room").forEach(el=>el.addEventListener("click",()=>{clearTimeout(first);select(el.dataset.id)}));
+document.querySelectorAll(".tag,.room").forEach(el=>el.addEventListener("click",()=>{clearTimeout(first);select(el.dataset.id);reveal()}));
 document.querySelectorAll(".tag,.room").forEach(t=>["mouseenter","mouseleave"].forEach(ev=>t.addEventListener(ev,()=>document.querySelectorAll(`.room[data-id="${t.dataset.id}"]`).forEach(g=>g.classList.toggle("hot",ev==="mouseenter")))));
 $("floors").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b||b.getAttribute("aria-pressed")==="true"&&openId) return; clearTimeout(first); select(lastOn[b.dataset.f]||HOUSE.rooms.find(r=>floorOf(r)===+b.dataset.f).id)});
 $("rails").addEventListener("error",e=>{const p=e.target.closest(".pics"); if(p) {p.className="pics"; p.innerHTML=vignette(byId(p.parentNode.dataset.id))}},true);   // surat ochilmasa, chizma turadi
@@ -1302,6 +1348,8 @@ sayRest(); readState();
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const first=setTimeout(()=>openRoom(room.id),calm?0:2700);
 setTimeout(()=>live=!calm,300);
+/* Qolgan suratlar oldindan, bittalab olinadi: bosilganda kutilmasin, internet ham band bo'lmasin */
+if(!navigator.connection?.saveData) setTimeout(async()=>{for(const r of HOUSE.rooms) if(r.photos?.length){const p=new Image; p.fetchPriority="low"; p.src=r.photos[0]; await p.decode().catch(()=>{})}},3200);
 /* Hovli ekrandan chiqsa to'xtaydi. Telefon sekin bo'lsa yoki trafik tejalsa, mayda harakatlar o'chadi */
 { const hero=document.querySelector(".hero"), alive=hero.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations===Infinity); let seen=true, ms=0;
   new IntersectionObserver(([e])=>seen=e.isIntersecting).observe(hero);
