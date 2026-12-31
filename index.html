@@ -194,6 +194,18 @@ body.notes .note{display:block}
 .shot.on::after{opacity:0}
 .shot em{position:absolute;left:.5rem;bottom:.5rem;display:none;border-radius:999px;padding:.05rem .6rem .1rem;background:var(--paper);color:var(--ink);font-style:normal;font-size:.95rem}
 .shot img~em{display:block}
+/* Surat bosilsa butun ekranda ochiladi: tugma butun suratni qoplaydi, burchagidagi belgi buni bildiradi */
+.zoom{position:absolute;inset:0;z-index:2;border:0;background:none;padding:0;border-radius:inherit;cursor:zoom-in}
+.zoom[hidden]{display:none}
+.zoom::after{--l:linear-gradient(var(--ink) 0 0);content:"";position:absolute;right:.5rem;bottom:.5rem;width:2.75rem;height:2.75rem;border-radius:50%;
+  background:var(--l) .75rem .75rem/.5rem 2px,var(--l) .75rem .75rem/2px .5rem,var(--l) 1.5rem .75rem/.5rem 2px,var(--l) calc(2rem - 2px) .75rem/2px .5rem,var(--l) .75rem calc(2rem - 2px)/.5rem 2px,var(--l) .75rem 1.5rem/2px .5rem,var(--l) 1.5rem calc(2rem - 2px)/.5rem 2px,var(--l) calc(2rem - 2px) 1.5rem/2px .5rem,var(--paper);background-repeat:no-repeat}
+.zoom:hover::after{background-color:var(--lamp-hot)}
+.zoom:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.pics img{cursor:zoom-in}
+.pics img:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.pswp.house-photos{--pswp-bg:var(--night);font-family:var(--body)}
+.pswp.house-photos .pswp__counter{font:700 1.05rem/1 var(--body);margin-left:1rem;line-height:60px;margin-top:0;height:60px}
+.pswp__cap{position:absolute;left:0;right:0;bottom:0;padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom));text-align:center;color:var(--paper);font:700 1.15rem/1.3 var(--body);text-shadow:0 1px 6px var(--night);pointer-events:none}
 
 .head{display:grid;gap:.9rem}
 .head .intro-p{margin:0}
@@ -701,7 +713,7 @@ const SAY = {
       fits:q=>q+" kishilik",
       beds:r=>beds(r,c=>c.map(([k,q])=>n[q]+(k==="d"?" ikki":" bir")+" kishilik").join(" va ")+" karavot"),
       also:"Yana kerak", score:x=>`${x.site}’da <b>${x.of} dan ${x.n}</b> baho, ${x.count} ta sharh (${x.when.toLowerCase()}).`, reviews:"Sharhlarni oʻqish",
-      made:"Xona suratlari sunʼiy intellektda yaratilgan.", ai:"Sunʼiy intellekt surati",
+      made:"Xona suratlari sunʼiy intellektda yaratilgan.", ai:"Sunʼiy intellekt surati", enlarge:"Suratni kattalashtirish", pClose:"Yopish", pZoom:"Kattalashtirish", pPrev:"Oldingi surat", pNext:"Keyingi surat", pError:"Surat yuklanmadi",
       floor:{1:"1-qavat",2:"2-qavat"}, rooms:q=>q+" ta xona", som, night:u=>"kechasi "+som(u), walk:q=>q?q+" daqiqa":"Yoʻl shu yerdan",
       hint:[()=>"Keladigan kuningizni bosing.",()=>"Endi ketadigan kuningizni bosing.",(a,b)=>`${dm(a)}dan ${dm(b)}gacha. Qayta tanlash uchun boshqa kunni bosing.`],
       total:(q,u)=>`${q} kecha, kechasi ${som(u)}dan`, noTotal:u=>`Kechasi ${som(u)}. Jami narxni koʻrish uchun ikkala kunni tanlang.`,
@@ -720,7 +732,7 @@ const SAY = {
       fits:q=>q===1?"для 1 гостя":"до "+q+" гостей",
       beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" двуспальн":" односпальн")+(q===1?"ая":q<5?"ые":"ых")).join(" и ")+(z===1?" кровать":z<5?" кровати":" кроватей")),
       also:"Также нужны", score:x=>`<b>${x.n} из ${x.of}</b> на ${x.site}, ${ru(x.count,"отзыв","отзыва","отзывов")}, ${x.when.toLowerCase()}.`, reviews:"Читать отзывы",
-      made:"Фотографии номеров созданы искусственным интеллектом.", ai:"Создано ИИ",
+      made:"Фотографии номеров созданы искусственным интеллектом.", ai:"Создано ИИ", enlarge:"Увеличить фото", pClose:"Закрыть", pZoom:"Увеличить", pPrev:"Предыдущее фото", pNext:"Следующее фото", pError:"Фото не загрузилось",
       floor:{1:"Первый этаж",2:"Второй этаж"}, rooms:q=>ru(q,"номер","номера","номеров"), som, night:u=>som(u)+" за ночь", walk:q=>q?ru(q,"минута","минуты","минут"):"Начало пути",
       hint:[()=>"Нажмите на день заезда.",()=>"Теперь нажмите на день выезда.",(a,b)=>`С ${dm(a)} по ${dm(b)}. Чтобы выбрать заново, нажмите на другой день.`],
       total:(q,u)=>ru(q,"ночь","ночи","ночей")+" по "+som(u), noTotal:u=>`${som(u)} за ночь. Выберите оба дня, чтобы увидеть сумму.`,
@@ -739,7 +751,7 @@ const SAY = {
       fits:q=>"Sleeps "+q,
       beds:r=>beds(r,(c,z)=>c.map(([k,q])=>n[q]+(k==="d"?" double":" single")).join(" and ")+(z===1?" bed":" beds")),
       also:"We would also like", score:x=>`<b>${x.n} out of ${x.of}</b> on ${x.site}, ${some(x.count,"review")}, ${x.when}.`, reviews:"Read the reviews",
-      made:"The room pictures were made with AI.", ai:"Made with AI",
+      made:"The room pictures were made with AI.", ai:"Made with AI", enlarge:"Enlarge the photo", pClose:"Close", pZoom:"Zoom", pPrev:"Previous photo", pNext:"Next photo", pError:"The photo did not load",
       floor:{1:"Ground floor",2:"Upstairs"}, rooms:q=>some(q,"room"), som, night:u=>som(u)+" a night", walk:q=>q?some(q,"minute"):"You start here",
       hint:[()=>"Tap the day you arrive.",()=>"Now tap the day you leave.",(a,b)=>`${dm(a)} to ${dm(b)}. Tap a new day to start again.`],
       total:(q,u)=>some(q,"night")+" at "+som(u), noTotal:u=>`${som(u)} a night. Pick both days to see the total.`,
@@ -1089,7 +1101,7 @@ function vignette(r){
   const v=VIG.find(o=>o.r===r), z=zOf(r), [a,b,c,d]=r.box;
   return `<svg viewBox="${[v.x-VW/2,v.y-VH/2-z,VW,VH].map(n=>n.toFixed(1)).join(" ")}" aria-hidden="true" focusable="false"><g transform="translate(0 ${-z})">${box(a-6,b-6,c+6,d+6,-8,0,"var(--base)","#47394f","#382d44")}</g>${roomPart(r).svg.replace(/class="room part[^"]*"/,'class="vig"')}</svg>`;
 }
-const pics=r=>r.photos?.length?`<div class="pics${r.photos.length>1?" many":""}"${r.photos.length>1?` tabindex="0" role="group" aria-label="${T.room(nm(r))}"`:""}>${r.photos.map(s=>`<img src="${s}" alt="${T.room(nm(r))}, ${T.beds(r).toLowerCase()}" width="1200" height="800" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</div>`:`<div class="pics">${vignette(r)}</div>`;
+const pics=r=>r.photos?.length?`<div class="pics${r.photos.length>1?" many":""}"${r.photos.length>1?` tabindex="0" role="group" aria-label="${T.room(nm(r))}"`:""}>${r.photos.map(s=>`<img src="${s}" alt="${T.room(nm(r))}, ${T.beds(r).toLowerCase()}" tabindex="0" role="button" aria-label="${T.enlarge}: ${T.room(nm(r))}" width="1200" height="800" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</div>`:`<div class="pics">${vignette(r)}</div>`;
 /* Har qavat alohida, bir qatorda ko'pi bilan 2 ta xona. Kattaroq xonaning surati kengroq */
 function sayRails(){
   const rows=(TWO?[2,1]:[1]).flatMap(f=>{const L=HOUSE.rooms.filter(r=>!TWO||floorOf(r)===f), n=Math.ceil(L.length/2); return Array.from({length:n},(_,i)=>({f,first:i===0,L:L.slice(i*2,i*2+2)}))}).filter(q=>q.L.length);
@@ -1221,14 +1233,39 @@ function blockers(r){
 /* Xonaning surati. Yuklanguncha oldingisi xiralashadi, yuklanmasa o'rniga xonaning chizmasi chiqadi */
 const painted=new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // avval matn va chizma chiqadi, surat ulardan keyin olinadi
 const shot=$("shot"); shot.hidden=!HOUSE.rooms.some(r=>r.photos?.length); if(HOUSE.aiPhotos) shot.innerHTML="<em></em>";
+const zoom=document.createElement("button"); zoom.type="button"; zoom.className="zoom"; zoom.hidden=true; shot.prepend(zoom);
+/* Butun ekran: PhotoSwipe (MIT, lib/photoswipe). Fayllari faqat surat bosilganda yuklanadi. Hamma xonaning surati ketma-ket varaqlanadi */
+let gallery=false;
+const sheet=()=>new Promise((ok,no)=>{ if($("pswpCss")) return ok(); const l=document.createElement("link"); l.id="pswpCss"; l.rel="stylesheet"; l.href="lib/photoswipe/photoswipe.css"; l.onload=ok; l.onerror=()=>{l.remove();no()}; document.head.append(l) });
+async function openGallery(el){
+  if(gallery||!el) return; gallery=true; const src=el.getAttribute("src");
+  try{
+    const [{default:Lightbox}]=await Promise.all([import("./lib/photoswipe/photoswipe-lightbox.esm.min.js"),sheet()]);
+    const list=HOUSE.rooms.flatMap(r=>(r.photos||[]).map(s=>({src:s,r,width:1200,height:900,thumbCropped:true,alt:`${T.room(nm(r))}, ${T.beds(r).toLowerCase()}`})));
+    const at=Math.max(0,list.findIndex(x=>x.src===src));
+    Object.assign(list[at],{element:el,msrc:src},el.naturalWidth&&{width:el.naturalWidth,height:el.naturalHeight});
+    const box=new Lightbox({dataSource:list,pswpModule:()=>import("./lib/photoswipe/photoswipe.esm.min.js"),mainClass:"house-photos",bgOpacity:1,padding:{top:60,bottom:64,left:0,right:0},wheelToZoom:true,showHideAnimationType:calm?"none":"zoom",...calm&&{zoomAnimationDuration:false},
+      closeTitle:T.pClose,zoomTitle:T.pZoom,arrowPrevTitle:T.pPrev,arrowNextTitle:T.pNext,errorMsg:T.pError});
+    box.addFilter("thumbEl",(t,d)=>d.element||t);
+    box.on("uiRegister",()=>box.pswp.ui.registerElement({name:"cap",appendTo:"root",onInit:(c,p)=>p.on("change",()=>c.textContent=T.room(nm(p.currSlide.data.r))+(HOUSE.aiPhotos?". "+T.ai:""))}));
+    box.on("loadComplete",({content:c})=>{const i=c.element; if(i?.naturalWidth&&(i.naturalWidth!==c.data.width||i.naturalHeight!==c.data.height)){c.data.width=i.naturalWidth; c.data.height=i.naturalHeight; box.pswp?.refreshSlideContent(c.index)}});
+    /* Telefonning "orqaga" tugmasi saytdan chiqarmay, suratni yopadi */
+    const back=()=>box.pswp?.close();
+    box.on("beforeOpen",()=>{history.pushState({gallery:1},""); addEventListener("popstate",back,{once:true})});
+    box.on("destroy",()=>{removeEventListener("popstate",back); gallery=false; if(history.state?.gallery) history.back()});
+    box.init(); box.loadAndOpen(at);
+  }catch{ gallery=false; location.href=src }   // kutubxona yuklanmasa, suratning o'zi ochiladi
+}
+zoom.addEventListener("click",()=>openGallery(shot.querySelector(":scope>img:last-of-type")));
+$("rails").addEventListener("keydown",e=>{if(e.target.matches(".pics img")&&(e.key==="Enter"||e.key===" ")){e.preventDefault(); openGallery(e.target)}});
 async function showShot(r,fly){
-  const em=shot.querySelector("em"), alt=`${T.room(nm(r))}, ${T.beds(r).toLowerCase()}`; if(em) em.textContent=T.ai;
+  const em=shot.querySelector("em"), alt=`${T.room(nm(r))}, ${T.beds(r).toLowerCase()}`; if(em) em.textContent=T.ai; zoom.setAttribute("aria-label",T.enlarge+": "+T.room(nm(r)));
   if(shot.hidden) return; if(shot.dataset.id===r.id){ const now=shot.querySelector("img:last-of-type"); if(now) now.alt=alt; return }
   shot.dataset.id=r.id; const slow=setTimeout(()=>shot.classList.add("wait"),120);
   await painted; let pic=new Image(1200,800); pic.alt=alt; pic.src=r.photos?.[0]||"";
   try{await pic.decode()}catch{const t=document.createElement("template"); t.innerHTML=vignette(r); pic=t.content.firstElementChild}
   clearTimeout(slow); if(shot.dataset.id!==r.id) return; shot.classList.remove("wait");
-  const old=shot.querySelectorAll("img,svg"), done=()=>old.forEach(e=>e.remove()); em?em.before(pic):shot.append(pic);
+  const old=shot.querySelectorAll("img,svg"), done=()=>old.forEach(e=>e.remove()); em?em.before(pic):shot.append(pic); zoom.hidden=pic.tagName!=="IMG";
   const a=document.querySelector(`.room[data-id="${r.id}"]`).getBoundingClientRect(), b=shot.getBoundingClientRect();
   if(!live||!fly||a.bottom<0||a.top>innerHeight) return done();
   const from=`translate(${a.x+a.width/2-b.x-b.width/2}px,${a.y+a.height/2-b.y-b.height/2}px) scale(.2)`;
@@ -1287,7 +1324,8 @@ document.querySelectorAll(".tag,.room").forEach(el=>el.addEventListener("click",
 document.querySelectorAll(".tag,.room").forEach(t=>["mouseenter","mouseleave"].forEach(ev=>t.addEventListener(ev,()=>document.querySelectorAll(`.room[data-id="${t.dataset.id}"]`).forEach(g=>g.classList.toggle("hot",ev==="mouseenter")))));
 $("floors").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b||b.getAttribute("aria-pressed")==="true"&&openId) return; clearTimeout(first); select(lastOn[b.dataset.f]||HOUSE.rooms.find(r=>floorOf(r)===+b.dataset.f).id)});
 $("rails").addEventListener("error",e=>{const p=e.target.closest(".pics"); if(p) {p.className="pics"; p.innerHTML=vignette(byId(p.parentNode.dataset.id))}},true);   // surat ochilmasa, chizma turadi
-$("rails").addEventListener("click",e=>{const b=e.target.closest("li"); if(!b) return; clearTimeout(first); select(b.dataset.id); (innerWidth<640?$("fRoom").parentNode:$("dates")).scrollIntoView()});   // telefonda tanlangan xona darrov ko'rinsin
+$("rails").addEventListener("click",e=>{const b=e.target.closest("li"); if(!b) return; if(e.target.matches(".pics img")) return openGallery(e.target);   // surat bosilsa kattalashadi, so'zana bosilsa xona tanlanadi
+  clearTimeout(first); select(b.dataset.id); (innerWidth<640?$("fRoom").parentNode:$("dates")).scrollIntoView()});   // telefonda tanlangan xona darrov ko'rinsin
 $("fRoom").addEventListener("error",e=>{const p=e.target.parentNode; p.querySelector("img").outerHTML=vignette(byId(p.previousElementSibling.value))},true);
 $("fRoom").addEventListener("change",e=>select(e.target.value));
 $("fExtras").addEventListener("change",e=>{extra[e.target.checked?"add":"delete"](e.target.value);compose()});
